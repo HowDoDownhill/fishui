@@ -91,6 +91,24 @@ public static class SteamShortcuts
     // variable is the executable name in capitals followed by _STEAM_ROOT, such as PADFIN_STEAM_ROOT.
     private static string SteamRootOverrideVariable => ExecutableBaseName.ToUpperInvariant().Replace('-', '_') + "_STEAM_ROOT";
     private const string AddToSteamArgument = "--add-to-steam";
+    private const string FixSteamEntryArgument = "--fix-steam-entry";
+    private const string SteamInputArgument = "--steam-input";
+    private const int FixStartDelayMilliseconds = 2000;
+    private const int HelperStartTimeoutMilliseconds = 5000;
+
+    // Steam's own variables and overlay hooks, kept out of the copy that outlives this one.
+    private static readonly string[] SteamLaunchVariables =
+    {
+        "SteamGameId", "SteamAppId", "SteamOverlayGameId", "SteamClientLaunch", "LD_PRELOAD", "ENABLE_VK_LAYER_VALVE_steam_overlay_1"
+    };
+
+    // What a copy started outside this session needs to open steam:// links on Linux.
+    private static readonly string[] DesktopSessionVariables =
+    {
+        "HOME", "PATH", "DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY", "XDG_RUNTIME_DIR", "XDG_CURRENT_DESKTOP", "XDG_DATA_DIRS", "DBUS_SESSION_BUS_ADDRESS"
+    };
+
+    private static bool UsesTestSteamRoot => !string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable(SteamRootOverrideVariable));
 
     public static string FindSteamRoot()
     {
@@ -243,6 +261,163 @@ public static class SteamShortcuts
         return true;
     }
 
+    // Starts a second, windowless copy of this app that closes Steam, writes this app's library
+    // entry again and starts the entry through Steam. The caller quits once this returns true.
+    // The work runs in another process because Steam closes or waits on the games it started.
+    public static bool StartFixAndRestartSteam(bool enableSteamInput)
+    {
+        var arguments = new List<string>();
+
+        if (OS.HasFeature("editor"))
+        {
+            arguments.Add("--path");
+            arguments.Add(ProjectSettings.GlobalizePath("res://"));
+        }
+
+        arguments.Add("--headless");
+        arguments.Add("--");
+        arguments.Add(FixSteamEntryArgument);
+
+        if (enableSteamInput)
+        {
+            arguments.Add(SteamInputArgument);
+        }
+
+        if (OperatingSystem.IsLinux() && StartHelperOutsideSteamsProcessTree(arguments))
+        {
+            return true;
+        }
+
+        try
+        {
+            var startInfo = new ProcessStartInfo(OS.GetExecutablePath()) { UseShellExecute = false, CreateNoWindow = true };
+
+            foreach (string argument in arguments)
+            {
+                startInfo.ArgumentList.Add(argument);
+            }
+
+            foreach (string variable in SteamLaunchVariables)
+            {
+                startInfo.Environment.Remove(variable);
+            }
+
+            using Process helper = Process.Start(startInfo);
+            GD.Print($"[Steam] started the copy that fixes the Steam entry, process {helper?.Id}.");
+            return helper != null;
+        }
+
+        catch (Exception exception)
+        {
+            GD.PrintErr($"[Steam] could not start the copy that fixes the Steam entry: {exception.Message}");
+            return false;
+        }
+    }
+
+    // On Linux, Steam ends every process descended from a game when it closes. A transient user
+    // service belongs to systemd, so it survives.
+    private static bool StartHelperOutsideSteamsProcessTree(List<string> arguments)
+    {
+        try
+        {
+            var startInfo = new ProcessStartInfo("systemd-run") { UseShellExecute = false, CreateNoWindow = true };
+            startInfo.ArgumentList.Add("--user");
+            startInfo.ArgumentList.Add("--collect");
+            startInfo.ArgumentList.Add("--quiet");
+
+            foreach (string variable in DesktopSessionVariables)
+            {
+                string value = System.Environment.GetEnvironmentVariable(variable);
+
+                if (!string.IsNullOrEmpty(value))
+                {
+                    startInfo.ArgumentList.Add($"--setenv={variable}={value}");
+                }
+            }
+
+            startInfo.ArgumentList.Add(OS.GetExecutablePath());
+
+            foreach (string argument in arguments)
+            {
+                startInfo.ArgumentList.Add(argument);
+            }
+
+            using Process launcher = Process.Start(startInfo);
+
+            if (launcher == null || !launcher.WaitForExit(HelperStartTimeoutMilliseconds) || launcher.ExitCode != 0)
+            {
+                GD.Print("[Steam] systemd-run did not start the copy that fixes the Steam entry; starting it directly.");
+                return false;
+            }
+
+            GD.Print("[Steam] started the copy that fixes the Steam entry as a user service.");
+            return true;
+        }
+
+        catch (Exception exception)
+        {
+            GD.Print($"[Steam] systemd-run is not available ({exception.Message}); starting the copy directly.");
+            return false;
+        }
+    }
+
+    // `<app> --headless -- --fix-steam-entry [--steam-input]` closes Steam, writes the shortcut,
+    // artwork and Steam Input setting again, then starts the shortcut through Steam. The app's
+    // settings start it through StartFixAndRestartSteam. Returns true when the caller should quit.
+    public static bool RunCommandLineFixIfRequested()
+    {
+        string[] arguments = OS.GetCmdlineUserArgs();
+
+        if (!arguments.Contains(FixSteamEntryArgument))
+        {
+            return false;
+        }
+
+        if (!IsSupportedPlatform)
+        {
+            GD.PrintErr($"[Steam] {FixSteamEntryArgument} only works in a Windows or Linux build.");
+            return true;
+        }
+
+        bool enableSteamInput = arguments.Contains(SteamInputArgument);
+
+        if (UsesTestSteamRoot)
+        {
+            SteamShortcutResult testResult = AddOrUpdateThisApp(enableSteamInput, true);
+            GD.Print($"[Steam] {FixSteamEntryArgument} against a test Steam folder: {testResult}, appid {FindShortAppId()}.");
+            return true;
+        }
+
+        // The copy that asked for this is still closing.
+        System.Threading.Thread.Sleep(FixStartDelayMilliseconds);
+
+        if (IsSteamRunning())
+        {
+            OS.ShellOpen("steam://exit");
+            int elapsedMilliseconds = 0;
+
+            while (IsSteamRunning() && elapsedMilliseconds < SteamExitTimeoutMilliseconds)
+            {
+                System.Threading.Thread.Sleep(SteamExitPollMilliseconds);
+                elapsedMilliseconds += SteamExitPollMilliseconds;
+            }
+        }
+
+        if (IsSteamRunning())
+        {
+            GD.PrintErr("[Steam] Steam did not close, so the entry was left as it is. Steam writes its own copy over any change when it exits.");
+        }
+
+        else
+        {
+            SteamShortcutResult result = AddOrUpdateThisApp(enableSteamInput, true);
+            GD.Print($"[Steam] {FixSteamEntryArgument}: {result}, appid {FindShortAppId()}.");
+        }
+
+        LaunchThroughSteam();
+        return true;
+    }
+
     public static bool HasShortcutTo(string executablePath)
     {
         try
@@ -304,8 +479,8 @@ public static class SteamShortcuts
     }
 
     // Adds the shortcut, or rewrites an outdated one, then writes artwork and the Steam Input
-    // setting. Steam must be closed.
-    public static SteamShortcutResult AddOrUpdateThisApp(bool enableSteamInput)
+    // setting. With rewriteExisting an up-to-date shortcut is written again too. Steam must be closed.
+    public static SteamShortcutResult AddOrUpdateThisApp(bool enableSteamInput, bool rewriteExisting = false)
     {
         string accountDirectory = FindAccountDirectory();
 
@@ -320,7 +495,7 @@ public static class SteamShortcuts
 
         try
         {
-            result = WriteShortcut(shortcutsPath);
+            result = WriteShortcut(shortcutsPath, rewriteExisting);
         }
 
         catch (Exception exception)
@@ -340,7 +515,7 @@ public static class SteamShortcuts
         return result;
     }
 
-    private static SteamShortcutResult WriteShortcut(string shortcutsPath)
+    private static SteamShortcutResult WriteShortcut(string shortcutsPath, bool rewriteExisting)
     {
         List<BinaryVdfNode> root = File.Exists(shortcutsPath) ? ReadShortcuts(shortcutsPath) : new List<BinaryVdfNode>();
         BinaryVdfNode shortcuts = root.FirstOrDefault(node => node.Type == BinaryVdfNode.MapType && string.Equals(node.Key, "shortcuts", StringComparison.OrdinalIgnoreCase));
@@ -354,7 +529,7 @@ public static class SteamShortcuts
         BinaryVdfNode existing = FindCurrentEntry(root) ?? FindOutdatedEntry(root);
         SteamShortcutResult result;
 
-        if (existing != null && IsUpToDate(existing))
+        if (existing != null && IsUpToDate(existing) && !rewriteExisting)
         {
             GD.Print($"[Steam] {shortcutsPath} already has an up-to-date shortcut to this app.");
             return SteamShortcutResult.AlreadyAdded;

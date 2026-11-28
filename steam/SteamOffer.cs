@@ -97,6 +97,35 @@ public static class SteamOffer
         await RelaunchAsync();
     }
 
+    /// <summary>
+    /// Asks, then closes this app and Steam, writes the Steam library entry again with its artwork
+    /// and Steam Input turned on, and reopens the app from Steam.
+    /// </summary>
+    public static async Task FixEntryAndRestartSteamAsync()
+    {
+        if (!SteamShortcuts.IsSupportedPlatform) { return; }
+        if (SteamShortcuts.GetState() == SteamShortcutState.SteamNotFound)
+        {
+            await TellAsync("Steam wasn't found", $"Install Steam and sign in, {TryAgain}");
+            return;
+        }
+
+        var choice = await AppShell.I.ChooseAsync("Fix the Steam entry and restart Steam?", new[] { "Fix and Restart Steam", "Cancel" },
+            $"{App} and Steam will close. {App} writes its Steam library entry again, with its artwork and Steam Input turned on. Steam then reopens and starts {App}.");
+        if (choice != 0) { return; }
+
+        if (!SteamShortcuts.StartFixAndRestartSteam(true))
+        {
+            await TellAsync($"{App} couldn't start the fix", "Nothing was changed. Close Steam yourself and try again.");
+            return;
+        }
+
+        AppShell.I.Toast("Restarting Steam…");
+        await Task.Delay((int)(StatusVisibleSeconds * 1000));
+        GD.Print("[Steam] quitting so the Steam entry can be fixed.");
+        await AppShell.I.QuitAsync();
+    }
+
     private static async Task RelaunchAsync()
     {
         AppShell.I.Toast($"Starting {App} through Steam…");
