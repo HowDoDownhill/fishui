@@ -526,7 +526,7 @@ public static class SteamShortcuts
             root.Add(shortcuts);
         }
 
-        BinaryVdfNode existing = FindCurrentEntry(root) ?? FindOutdatedEntry(root);
+        BinaryVdfNode existing = FindCurrentEntry(root) ?? FindOutdatedEntry(root) ?? (rewriteExisting ? FindSiblingEntry(root) : null);
         SteamShortcutResult result;
 
         if (existing != null && IsUpToDate(existing) && !rewriteExisting)
@@ -684,7 +684,29 @@ public static class SteamShortcuts
         });
     }
 
-    // A name the user gave the shortcut is kept; only the pre-rename name is replaced.
+    // An entry for another way of starting this copy of the app, such as its console executable or
+    // its launcher script: a file in this folder whose name up to the first dot is this app's.
+    private static BinaryVdfNode FindSiblingEntry(List<BinaryVdfNode> root)
+    {
+        string appDirectory = Path.GetDirectoryName(NormalisePath(OS.GetExecutablePath())) ?? "";
+
+        return EnumerateEntries(root).FirstOrDefault(shortcut =>
+        {
+            string shortcutExecutable = NormalisePath(shortcut.Child("Exe")?.StringValue);
+
+            if (!string.Equals(Path.GetDirectoryName(shortcutExecutable) ?? "", appDirectory, PathComparison))
+            {
+                return false;
+            }
+
+            string baseName = Path.GetFileName(shortcutExecutable).Split('.')[0];
+            return string.Equals(baseName, ExecutableBaseName, StringComparison.OrdinalIgnoreCase)
+                || (LegacyExecutableBaseName != null && string.Equals(baseName, LegacyExecutableBaseName, StringComparison.OrdinalIgnoreCase));
+        });
+    }
+
+    // A name the user gave the shortcut is kept. The pre-rename name and the file name Steam fills
+    // in for an entry added by hand are replaced.
     private static bool IsUpToDate(BinaryVdfNode shortcut)
     {
         string executablePath = NormalisePath(OS.GetExecutablePath());
@@ -693,13 +715,37 @@ public static class SteamShortcuts
         return string.Equals(NormalisePath(shortcut.Child("Exe")?.StringValue), executablePath, PathComparison)
             && !string.IsNullOrEmpty(shortcutName)
             && !IsLegacyName(shortcutName)
-            && ReadInt32(shortcut.Child("appid")) != null;
+            && ReadInt32(shortcut.Child("appid")) != null
+            && WasWrittenByThisApp(shortcut);
+    }
+
+    // Every entry this app writes points its icon at the app's own picture in Steam's grid folder.
+    // An entry the user added in Steam has an empty icon or the executable's, and has no artwork
+    // or Steam Input setting from this app yet.
+    private static bool WasWrittenByThisApp(BinaryVdfNode shortcut)
+    {
+        int? storedAppId = ReadInt32(shortcut.Child("appid"));
+        string icon = NormalisePath(shortcut.Child("icon")?.StringValue);
+
+        return storedAppId != null
+            && icon.Length > 0
+            && string.Equals(icon, NormalisePath(IconPath(unchecked((uint)storedAppId.Value))), PathComparison);
     }
 
     private static string NameToKeep(BinaryVdfNode shortcut)
     {
         string shortcutName = shortcut.Child("AppName")?.StringValue;
-        return string.IsNullOrEmpty(shortcutName) || IsLegacyName(shortcutName) ? ShortcutName : shortcutName;
+        return string.IsNullOrEmpty(shortcutName) || IsLegacyName(shortcutName) || IsFileName(shortcut, shortcutName) ? ShortcutName : shortcutName;
+    }
+
+    // Steam names an entry added by hand after its file, such as "rombox" or "rombox.exe".
+    private static bool IsFileName(BinaryVdfNode shortcut, string shortcutName)
+    {
+        string shortcutExecutable = NormalisePath(shortcut.Child("Exe")?.StringValue);
+
+        return string.Equals(shortcutName, ExecutableBaseName, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(shortcutName, Path.GetFileName(shortcutExecutable), StringComparison.OrdinalIgnoreCase)
+            || string.Equals(shortcutName, Path.GetFileNameWithoutExtension(shortcutExecutable), StringComparison.OrdinalIgnoreCase);
     }
 
     private static bool IsLegacyName(string shortcutName)
