@@ -59,15 +59,12 @@ public static class Ui
     }
 
     /// <summary>
-    /// The box behind the list button for the page or section being shown: a faint accent wash
-    /// with an accent bar down its left edge.
+    /// The box behind the list button for the page or section being shown: a faint rounded
+    /// accent wash.
     /// </summary>
     public static StyleBoxFlat CurrentMarker()
     {
-        var box = Box(new Color(Appearance.Accent, 0.16f), 0, padX: 18, padY: 8);
-        box.BorderColor = Appearance.Accent;
-        box.BorderWidthLeft = 3;
-        return box;
+        return Box(new Color(Appearance.Accent, 0.16f), Radius, padX: 18, padY: 8);
     }
 
     /// <summary>
