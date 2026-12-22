@@ -60,7 +60,11 @@ void fragment() {
     // Applied after the tint so the floor is a guarantee about the final panel, not an input the
     // tint can undo.
     float lum = dot(frosted, vec3(0.2126, 0.7152, 0.0722));
-    frosted += max(0.0, luminosity_floor - lum);
+    // The lift carries the theme tint's hue. A neutral lift turns a tinted panel grey wherever the
+    // backdrop behind it is dark, as it is under a dimmed pop-up.
+    float tint_lum = dot(mix_color.rgb, vec3(0.2126, 0.7152, 0.0722));
+    vec3 lift_hue = tint_lum > 0.004 ? min(mix_color.rgb / tint_lum, vec3(3.0)) : vec3(1.0);
+    frosted += max(0.0, luminosity_floor - lum) * lift_hue;
 
     // Half an 8-bit step of fixed dither, so the slow gradient a wide blur leaves does not band.
     frosted += (dither(FRAGCOORD.xy) - 0.5) / 255.0;
