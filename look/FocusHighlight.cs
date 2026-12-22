@@ -5,9 +5,9 @@ namespace FishUI;
 public static class FocusHighlight
 {
     private const int CornerRadius = Ui.Radius;
-    private const int EdgeWidth = 2;
-    private const int GameCardCornerRadius = 2;
-    private const int RingWidth = 3;
+    private const int CardCornerRadius = 12;
+    private const int LiftShadowSize = 10;
+    private const int LiftShadowDrop = 4;
 
     // How far the ring sits outside a card. The carousel's card ring uses the same gap.
     public const int RingGap = 4;
@@ -15,7 +15,7 @@ public static class FocusHighlight
     // One style for every selection indicator, recoloured in place when the appearance changes.
     public static readonly StyleBoxFlat IndicatorStyle = CreateIndicatorStyle();
 
-    // A selected card gets an accent ring and no fill.
+    // A selected card gets a soft shadow around it and no fill.
     public static readonly StyleBoxFlat RingStyle = CreateRingStyle();
 
     // Bumped by Restyle, so indicators know to redraw with the new colours.
@@ -70,25 +70,31 @@ public static class FocusHighlight
             AntiAliasing = true
         };
 
-        style.SetBorderWidthAll(RingWidth);
-        style.SetCornerRadiusAll(GameCardCornerRadius + 2);
-        style.BorderColor = Appearance.Accent;
+        style.SetCornerRadiusAll(CardCornerRadius);
+        ApplyLiftShadow(style);
         return style;
     }
 
-    // The selection is a faint wash outlined in the accent colour.
+    // The selection is a raised wash: a soft fill over a drop shadow, with no outline.
     public static void Restyle()
     {
         ApplyIndicatorColors(IndicatorStyle);
-        RingStyle.BorderColor = Appearance.Accent;
+        ApplyLiftShadow(RingStyle);
         StyleVersion++;
     }
 
     private static void ApplyIndicatorColors(StyleBoxFlat style)
     {
-        style.BgColor = Appearance.Overlay(0.08f, 0.05f);
-        style.BorderColor = Appearance.Accent;
-        style.SetBorderWidthAll(EdgeWidth);
+        style.BgColor = Appearance.Overlay(0.16f, 0.10f);
+        style.SetBorderWidthAll(0);
+        ApplyLiftShadow(style);
+    }
+
+    private static void ApplyLiftShadow(StyleBoxFlat style)
+    {
+        style.ShadowColor = new Color(0, 0, 0, Appearance.IsLight ? 0.18f : 0.4f);
+        style.ShadowSize = LiftShadowSize;
+        style.ShadowOffset = new Vector2(0, LiftShadowDrop);
     }
 
     public static void Set(Control item, Control area, bool focused)

@@ -227,7 +227,7 @@ public static class Appearance
     }
 
     private const int TextFieldFocusWidth = 2;
-    private const int TextFieldFocusRadius = 3;
+    private const int TextFieldFocusRadius = Ui.Radius;
 
     private static StyleBoxFlat textFieldFocusStyle;
     private static StyleBoxFlat textFieldNormalStyle;

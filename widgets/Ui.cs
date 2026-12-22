@@ -21,10 +21,10 @@ public static class Ui
     public const int ChromePad = 28;
 
     /// <summary>Corner radius of buttons, keys and other small boxes.</summary>
-    public const int Radius = 3;
+    public const int Radius = 10;
 
     /// <summary>Corner radius of panels and overlays.</summary>
-    public const int PanelRadius = 4;
+    public const int PanelRadius = 14;
 
     public static Color Text => Appearance.Text;
     public static Color TextDim => Appearance.CaptionText;
