@@ -75,7 +75,8 @@ public static class FocusHighlight
         return style;
     }
 
-    // The selection is a raised wash: a soft fill over a drop shadow, with no outline.
+    // The selection on a button or row is a soft rounded wash with no outline and no shadow.
+    // The shadow belongs to cards, which lift.
     public static void Restyle()
     {
         ApplyIndicatorColors(IndicatorStyle);
@@ -87,7 +88,6 @@ public static class FocusHighlight
     {
         style.BgColor = Appearance.Overlay(0.16f, 0.10f);
         style.SetBorderWidthAll(0);
-        ApplyLiftShadow(style);
     }
 
     private static void ApplyLiftShadow(StyleBoxFlat style)
