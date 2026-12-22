@@ -30,6 +30,12 @@ public partial class Card : Button
     public const int ShadowAbove = ShadowSize - ShadowDrop + 2;
     public const int ShadowBelow = ShadowSize + ShadowDrop + 2;
 
+    /// <summary>
+    /// How far a selected card of this size grows past its own top and bottom as it lifts. A
+    /// scrolling container adds this to the shadow's room, or it cuts the lifted card off.
+    /// </summary>
+    public static int LiftRoom(Vector2 cardSize) => Mathf.CeilToInt(cardSize.Y * (LiftScale - 1.0f) * 0.5f);
+
     /// <summary>Anything the app wants to find again when the card is pressed.</summary>
     public object Payload { get; set; }
 

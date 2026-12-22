@@ -12,6 +12,8 @@ namespace FishUI;
 /// </summary>
 public partial class CardGrid : Control
 {
+    private const int TopRowLiftRoom = 16;
+
     private const int EdgeMargin = 60;
     private const double LetterSeconds = 0.9;
 
@@ -61,7 +63,8 @@ public partial class CardGrid : Control
         _flow = new HFlowContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _flow.AddThemeConstantOverride("h_separation", columnGap);
         _flow.AddThemeConstantOverride("v_separation", rowGap);
-        var content = Ui.Pad(_flow, Ui.Margin, Card.ShadowAbove, Ui.Margin, EdgeMargin);
+        // The top row's selected card lifts past its own top edge; a tall poster grows about 15 units.
+        var content = Ui.Pad(_flow, Ui.Margin, Card.ShadowAbove + TopRowLiftRoom, Ui.Margin, EdgeMargin);
         _scroll.AddChild(content);
         FocusScroller.KeepVisible(_scroll, content, EdgeMargin, vertical: true);
         _scroll.GetVScrollBar().ValueChanged += _ => UpdateImages();

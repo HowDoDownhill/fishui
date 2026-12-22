@@ -31,14 +31,16 @@ public partial class CardRow : VBoxContainer
         };
         var box = new HBoxContainer();
         box.AddThemeConstantOverride("separation", 28);
-        // Room above and below for the selected card's shadow to fade out inside the scroll area.
-        var content = Ui.Pad(box, Ui.Margin, Card.ShadowAbove, Ui.Margin, Card.ShadowBelow);
+        // Room above and below for the selected card to lift and its shadow to fade out inside the scroll area.
+        var cardList = new List<Card>(cards);
+        int lift = cardList.Count > 0 ? Card.LiftRoom(cardList[0].CustomMinimumSize) : 0;
+        var content = Ui.Pad(box, Ui.Margin, Card.ShadowAbove + lift, Ui.Margin, Card.ShadowBelow + lift);
         scroll.AddChild(content);
         AddChild(scroll);
         // The focused card keeps the page margin on both sides, so the first card returns to its starting spot.
         FocusScroller.KeepVisible(scroll, content, Ui.Margin, vertical: false);
 
-        foreach (var card in cards)
+        foreach (var card in cardList)
         {
             card.Pressed += () => pressed?.Invoke(card);
             card.FocusEntered += () => _lastFocused = card;
