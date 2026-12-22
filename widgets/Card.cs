@@ -99,8 +99,10 @@ public partial class Card : Button
         shadowStyle.ShadowSize = ShadowSize;
         shadowStyle.ShadowOffset = new Vector2(0, ShadowDrop);
         _shadow.AddThemeStyleboxOverride("panel", shadowStyle);
+        // The shadow sits under the artwork alone. The title and subtitle lift with it and carry none.
+        _shadow.Position = new Vector2(Padding, Padding);
+        _shadow.Size = imageSize;
         _body.AddChild(_shadow);
-        Ui.Fill(_shadow);
 
         _panel = new Panel { MouseFilter = MouseFilterEnum.Ignore };
         _panel.AddThemeStyleboxOverride("panel", Ui.Box(new Color(0, 0, 0, Appearance.IsLight ? 0.07f : 0.25f), CornerRadius));
