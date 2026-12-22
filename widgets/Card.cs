@@ -7,19 +7,21 @@ namespace FishUI;
 public enum CardShape { Poster, Landscape, Square }
 
 /// <summary>
-/// A focusable tile: artwork, title, subtitle, a progress bar and a corner badge. It is a rounded
-/// dark panel with padded artwork, and when selected a drop shadow and the shared selection
+/// A focusable tile: artwork, title, subtitle, a progress bar and a corner badge. The artwork fills
+/// the card edge to edge, and when selected the card gains a drop shadow and the shared selection
 /// highlight, which glides between cards. An app can subclass it to carry its own item.
 /// </summary>
 public partial class Card : Button
 {
-    private const int Padding = 12;
+    // The artwork reaches the card's edges.
+    private const int Padding = 0;
+    private const int TextInset = 2;
     private const int TextHeight = 62;
     private const int CornerRadius = 2;
     private const int SelectedCornerRadius = 2;
     private const int ShadowSize = 14;
     private const int ShadowDrop = 6;
-    private const float LiftScale = 1.04f;
+    private const float LiftScale = 1.06f;
     private const double LiftSeconds = 0.12;
 
     /// <summary>
@@ -98,8 +100,10 @@ public partial class Card : Button
 
         _panel = new Panel { MouseFilter = MouseFilterEnum.Ignore };
         _panel.AddThemeStyleboxOverride("panel", Ui.Box(new Color(0, 0, 0, Appearance.IsLight ? 0.07f : 0.25f), CornerRadius));
+        // The dark backing sits behind the artwork alone, where it shows until the image arrives.
+        _panel.Position = new Vector2(Padding, Padding);
+        _panel.Size = imageSize;
         _body.AddChild(_panel);
-        Ui.Fill(_panel);
 
         var origin = new Vector2(Padding, Padding);
         var initial = Ui.Label(string.IsNullOrEmpty(title) ? "" : title[..1].ToUpperInvariant(), 72, variation: "MutedLabel");
@@ -159,8 +163,8 @@ public partial class Card : Button
         var label = Ui.Label(text, size, variation: variation);
         label.ClipText = true;
         label.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-        label.Position = new Vector2(Padding, y);
-        label.Size = new Vector2(width, size + 10);
+        label.Position = new Vector2(Padding + TextInset, y);
+        label.Size = new Vector2(width - TextInset * 2, size + 10);
         return label;
     }
 
