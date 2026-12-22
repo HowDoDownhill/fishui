@@ -81,11 +81,14 @@ public partial class OverlayHost : Control
 
     /// <summary>Shows a menu and completes with the index chosen, or -1 when it is dismissed.</summary>
     /// <param name="body">Optional text explaining the question, shown above the choices.</param>
-    public Task<int> ChooseAsync(string title, IReadOnlyList<string> options, string body = null)
+    /// <param name="notes">Optional line or two for each choice, shown while it has focus.</param>
+    /// <param name="unavailable">Optional choices that are dimmed and can't be picked.</param>
+    /// <param name="selected">The choice that has focus first.</param>
+    public Task<int> ChooseAsync(string title, IReadOnlyList<string> options, string body = null, IReadOnlyList<string> notes = null, IReadOnlyCollection<int> unavailable = null, int selected = 0)
     {
         var result = new TaskCompletionSource<int>();
         var items = options.Select((label, index) => (label, (Action)(() => result.TrySetResult(index)))).ToList();
-        Open(new MenuOverlay(title, items, 0, () => result.TrySetResult(-1), body));
+        Open(new MenuOverlay(title, items, selected, () => result.TrySetResult(-1), body) { Notes = notes, Unavailable = unavailable });
         return result.Task;
     }
 
