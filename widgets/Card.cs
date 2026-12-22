@@ -8,8 +8,8 @@ public enum CardShape { Poster, Landscape, Square }
 
 /// <summary>
 /// A focusable tile: artwork, title, subtitle, a progress bar and a corner badge. The artwork fills
-/// the card edge to edge, and when selected the card gains a drop shadow and the shared selection
-/// highlight, which glides between cards. An app can subclass it to carry its own item.
+/// the card edge to edge inside rounded corners, and the selected card lifts over a drop shadow.
+/// An app can subclass it to carry its own item.
 /// </summary>
 public partial class Card : Button
 {
@@ -17,8 +17,7 @@ public partial class Card : Button
     private const int Padding = 0;
     private const int TextInset = 2;
     private const int TextHeight = 62;
-    private const int CornerRadius = 2;
-    private const int SelectedCornerRadius = 2;
+    private const int CornerRadius = 12;
     private const int ShadowSize = 14;
     private const int ShadowDrop = 6;
     private const float LiftScale = 1.06f;
@@ -89,8 +88,7 @@ public partial class Card : Button
         Ui.Fill(_body);
 
         _shadow = new Panel { Visible = false, ShowBehindParent = true, MouseFilter = MouseFilterEnum.Ignore };
-        // The selection box has slightly rounder corners than the card, and the shadow sits under the box.
-        var shadowStyle = Ui.Box(new Color(0, 0, 0, 0), SelectedCornerRadius);
+        var shadowStyle = Ui.Box(new Color(0, 0, 0, 0), CornerRadius);
         shadowStyle.ShadowColor = new Color(0, 0, 0, Appearance.IsLight ? 0.2f : 0.45f);
         shadowStyle.ShadowSize = ShadowSize;
         shadowStyle.ShadowOffset = new Vector2(0, ShadowDrop);
@@ -114,15 +112,19 @@ public partial class Card : Button
         initial.VerticalAlignment = VerticalAlignment.Center;
         _body.AddChild(initial);
 
+        // The artwork and its progress bar are cut to the card's rounded corners.
+        var clip = new Panel { ClipChildren = ClipChildrenMode.Only, Position = origin, Size = imageSize, MouseFilter = MouseFilterEnum.Ignore };
+        clip.AddThemeStyleboxOverride("panel", Ui.Box(Colors.White, CornerRadius));
+        _body.AddChild(clip);
+
         _image = new TextureRect
         {
-            Position = origin,
             Size = imageSize,
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
             MouseFilter = MouseFilterEnum.Ignore,
         };
-        _body.AddChild(_image);
+        clip.AddChild(_image);
 
         if (showText)
         {
@@ -132,9 +134,9 @@ public partial class Card : Button
 
         if (progress > 0)
         {
-            var bar = new Vector2(Padding, Padding + imageSize.Y - 8);
-            _body.AddChild(new ColorRect { Color = new Color(0, 0, 0, 0.6f), Position = bar, Size = new Vector2(width, 8), MouseFilter = MouseFilterEnum.Ignore });
-            _body.AddChild(new ColorRect { Color = Ui.Accent, Position = bar, Size = new Vector2(width * (float)(Math.Min(progress, 100) / 100.0), 8), MouseFilter = MouseFilterEnum.Ignore });
+            var bar = new Vector2(0, imageSize.Y - 8);
+            clip.AddChild(new ColorRect { Color = new Color(0, 0, 0, 0.6f), Position = bar, Size = new Vector2(width, 8), MouseFilter = MouseFilterEnum.Ignore });
+            clip.AddChild(new ColorRect { Color = Ui.Accent, Position = bar, Size = new Vector2(width * (float)(Math.Min(progress, 100) / 100.0), 8), MouseFilter = MouseFilterEnum.Ignore });
         }
         if (!string.IsNullOrEmpty(badge)) { _body.AddChild(Badge(badge, width)); }
 
@@ -143,13 +145,11 @@ public partial class Card : Button
     }
 
     /// <summary>
-    /// The selected card gains a drop shadow and an accent ring, and grows a little. The ring
-    /// follows the card as it grows.
+    /// The selected card gains a drop shadow and grows a little.
     /// </summary>
     private void SetSelected(bool selected)
     {
         _shadow.Visible = selected;
-        SelectionHighlighter.Set(this, _body, selected, 0, FocusHighlight.RingGap);
 
         _body.PivotOffset = Size / 2.0f;
         _lift?.Kill();
