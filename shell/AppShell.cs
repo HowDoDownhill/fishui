@@ -37,7 +37,10 @@ public partial class AppShell : Control
     private bool _sidebarOpen;
 
     private const float SidebarMinWidth = 250;
-    private const float SidebarRailWidth = 76;
+    // The strip of icons: an icon with the button's padding and the panel's on each side, so the
+    // icons sit in the middle of the panel.
+    private const float SidebarPad = 10;
+    private const float SidebarRailWidth = SidebarPad + 18 + 30 + 18 + SidebarPad;
     private const double SidebarSlideSeconds = 0.14;
     private Control _topBar;
     private Label _appTitle;
@@ -492,7 +495,7 @@ public partial class AppShell : Control
         _sidebar.AddChild(_sidebarBack);
         _sidebarClip = new Control { ClipContents = true, MouseFilter = MouseFilterEnum.Ignore };
         _sidebar.AddChild(_sidebarClip);
-        _sidebarBar = Ui.Pad(column, 10, 12, 10, 12);
+        _sidebarBar = Ui.Pad(column, (int)SidebarPad, 12, 0, 12);
         _sidebarClip.AddChild(_sidebarBar);
         _sidebarBar.SetAnchorsAndOffsetsPreset(LayoutPreset.LeftWide);
         _sidebarWidth = _sidebarCollapses ? SidebarRailWidth : SidebarFullWidth;
@@ -508,7 +511,7 @@ public partial class AppShell : Control
     }
 
     /// <summary>Wide enough for the longest page name.</summary>
-    private float SidebarFullWidth => Mathf.Max(SidebarMinWidth, _sidebarBar.GetCombinedMinimumSize().X);
+    private float SidebarFullWidth => Mathf.Max(SidebarMinWidth, _sidebarBar.GetCombinedMinimumSize().X + SidebarPad);
 
     private void PlaceSidebar()
     {
@@ -516,7 +519,8 @@ public partial class AppShell : Control
         _sidebar.Position = _sidebarSlot.GlobalPosition - GlobalPosition + new Vector2(Ui.BarInset, 0);
         _sidebar.Size = size;
         _sidebarBack.Size = size;
-        _sidebarClip.Size = size;
+        // The buttons and their selection stop short of the panel's right edge.
+        _sidebarClip.Size = size - new Vector2(SidebarPad, 0);
         _sidebarBar.OffsetRight = SidebarFullWidth;
     }
 

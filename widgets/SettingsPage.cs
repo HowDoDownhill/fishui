@@ -5,8 +5,8 @@ using Godot;
 namespace FishUI;
 
 /// <summary>
-/// A settings layout: sections in a panel on the left, the focused section's rows on the right,
-/// and a help line under them for the focused row. Add it to a Screen, add sections, then call
+/// A settings layout: sections in a panel on the left and the focused section's rows on the right.
+/// Add it to a Screen, add sections, then call
 /// Open. The screen forwards FocusDefault and OnBack to it.
 /// </summary>
 public partial class SettingsPage : HBoxContainer
@@ -16,7 +16,6 @@ public partial class SettingsPage : HBoxContainer
     private readonly List<SettingRow> _rows = new();
     private VBoxContainer _sectionList;
     private VBoxContainer _list;
-    private Label _help;
     private int _section = -1;
 
     /// <summary>The section showing, so a screen can reopen on it.</summary>
@@ -46,10 +45,6 @@ public partial class SettingsPage : HBoxContainer
         scroll.AddChild(_list);
         FocusScroller.KeepVisible(scroll, _list, 70, vertical: true);
         right.AddChild(scroll);
-        _help = Ui.Label("", 22, variation: "CaptionLabel");
-        _help.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _help.CustomMinimumSize = new Vector2(0, 60);
-        right.AddChild(Ui.Pad(_help, 20, 0, 20, 0));
         var optionPanel = Ui.Panel(right, 10, 12);
         optionPanel.SizeFlagsVertical = SizeFlags.ExpandFill;
         AddChild(Ui.Pad(optionPanel, Ui.BarInset, 0, Ui.BarInset, 0));
@@ -110,14 +105,12 @@ public partial class SettingsPage : HBoxContainer
         }
         _rows.Clear();
         _rows.AddRange(_sections[_section].Build());
-        _help.Text = "";
         MarkSection();
 
         var sectionButton = _sectionButtons[_section];
         foreach (var row in _rows)
         {
             _list.AddChild(row);
-            row.FocusEntered += () => _help.Text = row.Help ?? "";
         }
         // Up and Down run through the rows and stop at the ends. Left from a row without choices
         // returns to the section list.
