@@ -4,11 +4,12 @@ namespace FishUI;
 
 public sealed class SelectionIndicator
 {
-    private const float GlideRate = 22.0f;
-    private const float FadeRate = 18.0f;
-    private const float SnapDistance = 0.5f;
+    // The selection stays with its item. A newly selected item rises: its face comes up from
+    // nothing and grows a few pixels past the item, with a soft shadow under it.
+    private const float RiseRate = 20.0f;
+    private const float FadeRate = 30.0f;
+    private const float RaiseGrow = 3.0f;
     private const float InvisibleAlpha = 0.01f;
-    private const float FreshStartAlpha = 0.05f;
 
 
     private readonly Control host;
@@ -42,15 +43,16 @@ public sealed class SelectionIndicator
 
     public void MoveTo(Control area, float areaGrow, float? areaRingGrow = null)
     {
+        if (area != target)
+        {
+            // The face leaves the old item at once and rises under the new one.
+            alpha = 0.0f;
+        }
+
         target = area;
         grow = areaGrow;
         ringGrow = areaRingGrow;
         active = true;
-
-        if (alpha < FreshStartAlpha && TryResolveTargetRect(out Rect2 startRect))
-        {
-            currentRect = startRect;
-        }
     }
 
     public void Release(Control area)
@@ -68,24 +70,23 @@ public sealed class SelectionIndicator
             active = false;
         }
 
-        if (active && TryResolveTargetRect(out Rect2 targetRect))
-        {
-            float glide = 1.0f - Mathf.Exp(-GlideRate * (float)delta);
-            currentRect = new Rect2(currentRect.Position.Lerp(targetRect.Position, glide), currentRect.Size.Lerp(targetRect.Size, glide));
-
-            if (currentRect.Position.DistanceTo(targetRect.Position) < SnapDistance && currentRect.Size.DistanceTo(targetRect.Size) < SnapDistance)
-            {
-                currentRect = targetRect;
-            }
-        }
-
         if (!active && alpha <= 0.0f)
         {
             return;
         }
 
-        float fade = 1.0f - Mathf.Exp(-FadeRate * (float)delta);
+        float fade = 1.0f - Mathf.Exp(-(active ? RiseRate : FadeRate) * (float)delta);
         alpha = Mathf.Lerp(alpha, active ? 1.0f : 0.0f, fade);
+
+        if (active && alpha > 0.995f)
+        {
+            alpha = 1.0f;
+        }
+
+        if (active && TryResolveTargetRect(out Rect2 targetRect))
+        {
+            currentRect = DrawsRing ? targetRect : targetRect.Grow(RaiseGrow * alpha);
+        }
 
         if (!active && alpha < InvisibleAlpha)
         {

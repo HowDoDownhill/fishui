@@ -9,7 +9,10 @@ public static class SelectionHighlighter
     private static readonly List<ulong> hostsToRemove = new List<ulong>();
     private static Control focusedListButton;
 
-    // Buttons with one of these theme type variations get the gliding highlight when focused.
+    // A button with this meta raises itself when focused, and gets no highlight from here.
+    public const string RaisesItselfMeta = "fishui_raises_itself";
+
+    // Buttons with one of these theme type variations get the raised highlight when focused.
     public static readonly HashSet<string> HighlightedVariations = new HashSet<string> { "ListButton", "TitleButton", "WarningListButton" };
 
     public static void Attach(Viewport viewport)
@@ -96,6 +99,6 @@ public static class SelectionHighlighter
 
     private static bool IsListButton(Control control)
     {
-        return control is Button button && HighlightedVariations.Contains(button.ThemeTypeVariation);
+        return control is Button button && HighlightedVariations.Contains(button.ThemeTypeVariation) && !button.HasMeta(RaisesItselfMeta);
     }
 }
