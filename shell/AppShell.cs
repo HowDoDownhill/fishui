@@ -29,6 +29,8 @@ public partial class AppShell : Control
     private Control _sidebarSlot;
     private ColorRect _sidebarShade;
     private Control _sidebarBar;
+    private Panel _sidebarBack;
+    private Control _sidebarClip;
     private Tween _sidebarTween;
     private float _sidebarWidth = SidebarMinWidth;
     private bool _sidebarCollapses;
@@ -167,15 +169,16 @@ public partial class AppShell : Control
         Ui.Fill(background);
         AddChild(background);
 
+        // The bars and the page between them are raised panels with the same gap all round.
         var layout = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-        layout.AddThemeConstantOverride("separation", 0);
+        layout.AddThemeConstantOverride("separation", Ui.BarInset);
         Ui.Fill(layout);
         AddChild(layout);
 
         BuildTopBar(layout);
 
         var body = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsVertical = SizeFlags.ExpandFill };
-        body.AddThemeConstantOverride("separation", 0);
+        body.AddThemeConstantOverride("separation", Ui.BarInset);
         layout.AddChild(body);
         BuildSidebar(body);
 
@@ -411,7 +414,7 @@ public partial class AppShell : Control
         _clock = Ui.Label("", variation: "TitleLabel");
         row.AddChild(_clock);
 
-        _topBar = Ui.Chrome(row, Ui.ChromePad, 12);
+        _topBar = Ui.RaisedBar(row, Ui.ChromePad, 12, top: true);
         _topBar.Visible = false;
         layout.AddChild(_topBar);
     }
@@ -478,17 +481,22 @@ public partial class AppShell : Control
         _sidebarSlot = new Control { MouseFilter = MouseFilterEnum.Ignore, Visible = false };
         body.AddChild(_sidebarSlot);
 
-        _sidebar = new Control { ClipContents = true, MouseFilter = MouseFilterEnum.Ignore, Visible = false };
+        // A raised panel, set in from the window edge like the bars. The panel itself changes width,
+        // and the buttons are cut off at its edge while it is a strip of icons.
+        _sidebar = new Control { MouseFilter = MouseFilterEnum.Ignore, Visible = false };
         AddChild(_sidebar);
-        _sidebarShade = new ColorRect { MouseFilter = MouseFilterEnum.Ignore, Modulate = Colors.Transparent };
-        _sidebarBar = Ui.Chrome(column, 10, 12);
-        foreach (var layer in new[] { _sidebarShade, _sidebarBar })
-        {
-            _sidebar.AddChild(layer);
-            layer.SetAnchorsAndOffsetsPreset(LayoutPreset.LeftWide);
-        }
+        _sidebarShade = new ColorRect { MouseFilter = MouseFilterEnum.Ignore, Modulate = Colors.Transparent, Visible = false };
+        _sidebar.AddChild(_sidebarShade);
+        _sidebarBack = new Panel { MouseFilter = MouseFilterEnum.Ignore };
+        _sidebarBack.AddThemeStyleboxOverride("panel", Appearance.SurfaceStyle);
+        _sidebar.AddChild(_sidebarBack);
+        _sidebarClip = new Control { ClipContents = true, MouseFilter = MouseFilterEnum.Ignore };
+        _sidebar.AddChild(_sidebarClip);
+        _sidebarBar = Ui.Pad(column, 10, 12, 10, 12);
+        _sidebarClip.AddChild(_sidebarBar);
+        _sidebarBar.SetAnchorsAndOffsetsPreset(LayoutPreset.LeftWide);
         _sidebarWidth = _sidebarCollapses ? SidebarRailWidth : SidebarFullWidth;
-        _sidebarSlot.CustomMinimumSize = new Vector2(_sidebarWidth, 0);
+        _sidebarSlot.CustomMinimumSize = new Vector2(Ui.BarInset + _sidebarWidth, 0);
 
         _sidebarSlot.ItemRectChanged += PlaceSidebar;
         body.ItemRectChanged += PlaceSidebar;
@@ -504,9 +512,11 @@ public partial class AppShell : Control
 
     private void PlaceSidebar()
     {
-        _sidebar.Position = _sidebarSlot.GlobalPosition - GlobalPosition;
-        _sidebar.Size = new Vector2(_sidebarWidth, _sidebarSlot.Size.Y);
-        _sidebarShade.OffsetRight = SidebarFullWidth;
+        var size = new Vector2(_sidebarWidth, _sidebarSlot.Size.Y);
+        _sidebar.Position = _sidebarSlot.GlobalPosition - GlobalPosition + new Vector2(Ui.BarInset, 0);
+        _sidebar.Size = size;
+        _sidebarBack.Size = size;
+        _sidebarClip.Size = size;
         _sidebarBar.OffsetRight = SidebarFullWidth;
     }
 
@@ -617,7 +627,7 @@ public partial class AppShell : Control
             group.AddThemeConstantOverride("separation", 32);
             row.AddChild(group);
         }
-        _footer = Ui.Chrome(row, Ui.ChromePad, 10);
+        _footer = Ui.RaisedBar(row, Ui.ChromePad, 10, top: false);
         layout.AddChild(_footer);
     }
 

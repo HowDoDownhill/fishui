@@ -29,7 +29,7 @@ public partial class SettingsPage : HBoxContainer
 
         _sectionList = new VBoxContainer { CustomMinimumSize = new Vector2(280, 0) };
         _sectionList.AddThemeConstantOverride("separation", 5);
-        var sectionPanel = Ui.Pad(Ui.Panel(_sectionList, 10, 12), Ui.PanelGap, Ui.PanelGap, 0, 0);
+        var sectionPanel = Ui.Pad(Ui.Panel(_sectionList, 10, 12), 0, 0, 0, 0);
         sectionPanel.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
         AddChild(sectionPanel);
 
@@ -52,7 +52,7 @@ public partial class SettingsPage : HBoxContainer
         right.AddChild(Ui.Pad(_help, 20, 0, 20, 0));
         var optionPanel = Ui.Panel(right, 10, 12);
         optionPanel.SizeFlagsVertical = SizeFlags.ExpandFill;
-        AddChild(Ui.Pad(optionPanel, Ui.PanelGap, Ui.PanelGap, Ui.PanelGap, 0));
+        AddChild(Ui.Pad(optionPanel, Ui.BarInset, 0, Ui.BarInset, 0));
     }
 
     /// <summary>Adds a section. Its rows are built each time the section is shown or rebuilt.</summary>

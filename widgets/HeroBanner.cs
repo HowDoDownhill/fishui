@@ -14,13 +14,20 @@ public partial class HeroBanner : Control
     private const double FadeOut = 0.07;
     private const double FadeIn = 0.18;
 
+    // The artwork fades in from the left and is cut to the panel's rounded corners on the right.
     private const string ArtShader = @"shader_type canvas_item;
+uniform vec2 size = vec2(1000.0, 290.0);
+uniform float radius = 14.0;
+varying vec2 local;
+void vertex() {
+    local = VERTEX;
+}
 void fragment() {
     vec4 c = texture(TEXTURE, UV);
     float side = smoothstep(0.0, 0.6, UV.x);
-    float floor = smoothstep(1.0, 0.45, UV.y);
-    float ceiling = smoothstep(0.0, 0.12, UV.y);
-    COLOR = vec4(c.rgb, c.a * side * floor * ceiling);
+    vec2 q = vec2(local.x - (size.x - radius), max(radius - local.y, local.y - (size.y - radius)));
+    float corner = q.x > 0.0 && q.y > 0.0 ? 1.0 - smoothstep(radius - 1.0, radius, length(q)) : 1.0;
+    COLOR = vec4(c.rgb, c.a * side * corner);
 }";
 
     private readonly Control _content;
@@ -36,11 +43,18 @@ void fragment() {
     {
         CustomMinimumSize = new Vector2(0, Height);
         MouseFilter = MouseFilterEnum.Ignore;
-        ClipContents = true;
+
+        // A raised panel like the bars, set in from the right edge of the window.
+        var back = new Panel { MouseFilter = MouseFilterEnum.Ignore };
+        back.AddThemeStyleboxOverride("panel", Appearance.SurfaceStyle);
+        AddChild(back);
+        Ui.Fill(back);
+        back.OffsetRight = -Ui.BarInset;
 
         _content = new Control { MouseFilter = MouseFilterEnum.Ignore };
         AddChild(_content);
         Ui.Fill(_content);
+        _content.OffsetRight = -Ui.BarInset;
 
         _art = new TextureRect
         {
@@ -52,6 +66,8 @@ void fragment() {
         _content.AddChild(_art);
         Ui.Fill(_art);
         _art.AnchorLeft = ArtStart;
+        _art.Resized += () => ((ShaderMaterial)_art.Material).SetShaderParameter("size", _art.Size);
+        ((ShaderMaterial)_art.Material).SetShaderParameter("radius", (float)Ui.PanelRadius);
 
         var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Center };
         column.AddThemeConstantOverride("separation", 2);

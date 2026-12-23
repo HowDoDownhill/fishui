@@ -170,6 +170,21 @@ public static class Ui
         return panel;
     }
 
+    /// <summary>The gap between a raised bar and the window edge.</summary>
+    public const int BarInset = 10;
+
+    /// <summary>
+    /// A bar across the top or bottom of the window: a raised panel with rounded corners, set in
+    /// from the window edge. Hide or show the control this returns.
+    /// </summary>
+    public static Control RaisedBar(Control content, int padX, int padY, bool top)
+    {
+        var panel = new PanelContainer();
+        panel.AddThemeStyleboxOverride("panel", Appearance.SurfaceStyle);
+        panel.AddChild(Pad(content, padX, padY, padX, padY));
+        return Pad(panel, BarInset, top ? BarInset : 0, BarInset, top ? 0 : BarInset);
+    }
+
     /// <summary>The header bar at the top of a screen.</summary>
     public static Control Header(string title, params Control[] right)
     {
@@ -178,7 +193,7 @@ public static class Ui
         row.AddChild(Label(title, variation: "DisplayLabel"));
         row.AddChild(Spacer(expand: true));
         foreach (var control in right) { row.AddChild(control); }
-        return Chrome(row, ChromePad, 12);
+        return RaisedBar(row, ChromePad, 12, top: true);
     }
 
     public static Control Spacer(int width = 0, int height = 0, bool expand = false)
