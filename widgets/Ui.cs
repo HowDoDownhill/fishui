@@ -143,7 +143,7 @@ public static class Ui
     public static PanelContainer Panel(Control content = null, int padX = 24, int padY = 16)
     {
         var panel = new PanelContainer();
-        panel.AddThemeStyleboxOverride("panel", Appearance.SurfaceStyle);
+        Raise(panel);
         if (content != null) { panel.AddChild(Pad(content, padX, padY, padX, padY)); }
         return panel;
     }
@@ -170,6 +170,17 @@ public static class Ui
         return panel;
     }
 
+    /// <summary>
+    /// Gives a panel the raised look of the bars: frosted glass with rounded corners and a drop
+    /// shadow. The Simple style draws it flat.
+    /// </summary>
+    public static void Raise(Control panel)
+    {
+        panel.Material = Mica;
+        panel.AddThemeStyleboxOverride("panel", Box(Colors.Black, PanelRadius));
+        MicaShadow.Attach(panel, MicaShadow.DefaultColor);
+    }
+
     /// <summary>The gap between a raised bar and the window edge.</summary>
     public const int BarInset = 10;
 
@@ -180,7 +191,7 @@ public static class Ui
     public static Control RaisedBar(Control content, int padX, int padY, bool top)
     {
         var panel = new PanelContainer();
-        panel.AddThemeStyleboxOverride("panel", Appearance.SurfaceStyle);
+        Raise(panel);
         panel.AddChild(Pad(content, padX, padY, padX, padY));
         return Pad(panel, BarInset, top ? BarInset : 0, BarInset, top ? 0 : BarInset);
     }

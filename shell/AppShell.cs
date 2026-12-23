@@ -491,7 +491,7 @@ public partial class AppShell : Control
         _sidebarShade = new ColorRect { MouseFilter = MouseFilterEnum.Ignore, Modulate = Colors.Transparent, Visible = false };
         _sidebar.AddChild(_sidebarShade);
         _sidebarBack = new Panel { MouseFilter = MouseFilterEnum.Ignore };
-        _sidebarBack.AddThemeStyleboxOverride("panel", Appearance.SurfaceStyle);
+        Ui.Raise(_sidebarBack);
         _sidebar.AddChild(_sidebarBack);
         _sidebarClip = new Control { ClipContents = true, MouseFilter = MouseFilterEnum.Ignore };
         _sidebar.AddChild(_sidebarClip);

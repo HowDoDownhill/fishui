@@ -46,7 +46,7 @@ void fragment() {
 
         // A raised panel like the bars, set in from the right edge of the window.
         var back = new Panel { MouseFilter = MouseFilterEnum.Ignore };
-        back.AddThemeStyleboxOverride("panel", Appearance.SurfaceStyle);
+        Ui.Raise(back);
         AddChild(back);
         Ui.Fill(back);
         back.OffsetRight = -Ui.BarInset;
