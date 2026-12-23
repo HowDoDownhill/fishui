@@ -498,6 +498,11 @@ public partial class AppShell : Control
         _sidebarBar = Ui.Pad(column, (int)SidebarPad, 12, 0, 12);
         _sidebarClip.AddChild(_sidebarBar);
         _sidebarBar.SetAnchorsAndOffsetsPreset(LayoutPreset.LeftWide);
+        // Measured with the names showing. After that the buttons may be cut short, so that each
+        // one, with its highlight, is as wide as the bar and keeps its rounded corners in the strip.
+        _sidebarFullWidth = Mathf.Max(SidebarMinWidth, _sidebarBar.GetCombinedMinimumSize().X + SidebarPad);
+        foreach (var button in _tabButtons) { button.ClipText = true; }
+        SpaceSidebarIcons(!_sidebarCollapses);
         _sidebarWidth = _sidebarCollapses ? SidebarRailWidth : SidebarFullWidth;
         _sidebarSlot.CustomMinimumSize = new Vector2(Ui.BarInset + _sidebarWidth, 0);
 
@@ -511,7 +516,8 @@ public partial class AppShell : Control
     }
 
     /// <summary>Wide enough for the longest page name.</summary>
-    private float SidebarFullWidth => Mathf.Max(SidebarMinWidth, _sidebarBar.GetCombinedMinimumSize().X + SidebarPad);
+    private float SidebarFullWidth => _sidebarFullWidth;
+    private float _sidebarFullWidth = SidebarMinWidth;
 
     private void PlaceSidebar()
     {
@@ -521,7 +527,19 @@ public partial class AppShell : Control
         _sidebarBack.Size = size;
         // The buttons and their selection stop short of the panel's right edge.
         _sidebarClip.Size = size - new Vector2(SidebarPad, 0);
-        _sidebarBar.OffsetRight = SidebarFullWidth;
+        _sidebarBar.OffsetRight = _sidebarClip.Size.X;
+    }
+
+    /// <summary>
+    /// The gap between a button's icon and its name. The strip of icons has none, so a button is
+    /// no wider than the strip.
+    /// </summary>
+    private void SpaceSidebarIcons(bool withNames)
+    {
+        foreach (var button in _tabButtons)
+        {
+            if (button.Icon != null) { button.AddThemeConstantOverride("h_separation", withNames ? 20 : 0); }
+        }
     }
 
     /// <summary>Slides the sidebar between its strip of icons and its full width.</summary>
@@ -529,6 +547,7 @@ public partial class AppShell : Control
     {
         if (open == _sidebarOpen) { return; }
         _sidebarOpen = open;
+        SpaceSidebarIcons(open);
         _sidebarTween?.Kill();
         _sidebarTween = CreateTween().SetParallel().SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Cubic);
         _sidebarTween.TweenMethod(Callable.From<float>(SetSidebarWidth), _sidebarWidth, open ? SidebarFullWidth : SidebarRailWidth, SidebarSlideSeconds);
