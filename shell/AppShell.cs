@@ -525,9 +525,10 @@ public partial class AppShell : Control
         _sidebar.Position = _sidebarSlot.GlobalPosition - GlobalPosition + new Vector2(Ui.BarInset, 0);
         _sidebar.Size = size;
         _sidebarBack.Size = size;
-        // The buttons and their selection stop short of the panel's right edge.
-        _sidebarClip.Size = size - new Vector2(SidebarPad, 0);
-        _sidebarBar.OffsetRight = _sidebarClip.Size.X;
+        // The buttons stop short of the panel's right edge. The clip runs to the edge itself, so
+        // the raised selection around a button keeps its rounded corners and shadow.
+        _sidebarClip.Size = size;
+        _sidebarBar.OffsetRight = size.X - SidebarPad;
     }
 
     /// <summary>
