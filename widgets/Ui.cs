@@ -81,11 +81,11 @@ public static class Ui
         return button;
     }
 
-    /// <summary>A list button with a faint box, for actions that sit directly on the background.</summary>
+    /// <summary>A list button with room around its text, for actions that sit directly on the background. It is bare until selected.</summary>
     public static Button ActionButton(string text, System.Action pressed = null)
     {
         var button = Button(text, pressed);
-        button.AddThemeStyleboxOverride("normal", Box(Surface, padX: 18, padY: 8));
+        button.AddThemeStyleboxOverride("normal", Box(new Color(1, 1, 1, 0), padX: 18, padY: 8));
         button.AddThemeStyleboxOverride("hover", Box(SurfaceHi, padX: 18, padY: 8));
         return button;
     }
