@@ -139,7 +139,7 @@ public static class Ui
         return button;
     }
 
-    /// <summary>A flat panel with rounded corners and drop shadow, for content inside a page.</summary>
+    /// <summary>A frosted panel with rounded corners and drop shadow, for content inside a page. Simple draws it flat.</summary>
     public static PanelContainer Panel(Control content = null, int padX = 24, int padY = 16)
     {
         var panel = new PanelContainer();
@@ -166,6 +166,7 @@ public static class Ui
         var panel = new PanelContainer { Material = Mica };
         panel.AddThemeStyleboxOverride("panel", Box(Colors.Black, PanelRadius));
         MicaShadow.Attach(panel, MicaShadow.DefaultColor);
+        FreshBackdrop.Attach(panel);
         if (content != null) { panel.AddChild(Pad(content, padX, padY, padX, padY)); }
         return panel;
     }

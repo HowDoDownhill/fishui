@@ -123,15 +123,16 @@ redraw.
 - `Palettes.All` holds the built-in palettes. An app can add its own, or pass a `Palette` straight
   to `Apply`.
 - `Palettes.Backgrounds` names the animated backgrounds.
-- `Appearance.Styles` is Glass and Simple. Both share one layout: bars that run edge to edge, flat
-  panels inside pages, and an accent ring on whatever has focus. Glass adds the animated background
-  and frost on overlays. Simple draws flat colours and turns on Godot's low-processor mode.
+- `Appearance.Styles` is Glass and Simple. Both share one layout: raised bars
+  and panels with rounded corners. Glass adds the animated background and frosts every panel.
+  Simple draws flat colours and turns on Godot's low-processor mode.
 - Scroll bars are a thin rounded thumb with no track and no arrows. The thumb is faint at rest
   and takes the accent colour under the pointer. `Appearance` styles every `VScrollBar` and
   `HScrollBar` this way, so a list needs no styling of its own. To hide the bar on one list, set
   its scroll mode to `ShowNever`; the list still scrolls with focus.
-- `Ui.Panel` is the flat panel for content inside a page. `Ui.MicaPanel` is the frosted one, for
-  things that float over moving content such as a toast or controls over a video. `Ui.Chrome` is
+- `Ui.Panel` is the panel for content inside a page. `Ui.MicaPanel` is for things that float over
+  other content, such as a toast. Its `FreshBackdrop` copies the screen again before it is drawn, so
+  its frost shows that content. `UiPanel` and `Overlay` do the same. `Ui.Chrome` is
   the wash behind a bar that runs to the window edge.
 
 Theme type variations in `theme.tres`: `DisplayLabel`, `TitleLabel`, `CaptionLabel`, `MutedLabel`,

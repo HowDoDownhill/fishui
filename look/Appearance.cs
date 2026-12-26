@@ -3,9 +3,9 @@ using System;
 
 namespace FishUI;
 
-// The app's look. Both styles share one layout: bars that run edge to edge, flat panels inside
-// pages, and an accent ring on whatever has focus. Glass adds an animated background and frost on
-// overlays. Simple keeps the background and overlays flat and turns on Godot's low-processor mode,
+// The app's look. Both styles share one layout: raised bars and panels with rounded corners. Glass
+// adds an animated background and frosts every panel. Simple keeps them all flat and turns on
+// Godot's low-processor mode,
 // so the screen is redrawn only when something on it changes. Either style takes dark text when
 // the palette's background is light.
 public static class Appearance

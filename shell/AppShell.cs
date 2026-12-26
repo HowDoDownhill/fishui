@@ -30,6 +30,7 @@ public partial class AppShell : Control
     private ColorRect _sidebarShade;
     private Control _sidebarBar;
     private Panel _sidebarBack;
+    private FreshBackdrop _sidebarBackdrop;
     private Control _sidebarClip;
     private Tween _sidebarTween;
     private float _sidebarWidth = SidebarMinWidth;
@@ -492,6 +493,9 @@ public partial class AppShell : Control
         _sidebar.AddChild(_sidebarShade);
         _sidebarBack = new Panel { MouseFilter = MouseFilterEnum.Ignore };
         Ui.Raise(_sidebarBack);
+        // The open sidebar lies over the page. As a strip it has only the background behind it.
+        _sidebarBackdrop = FreshBackdrop.Attach(_sidebarBack);
+        _sidebarBackdrop.Active = _sidebarOpen;
         _sidebar.AddChild(_sidebarBack);
         _sidebarClip = new Control { ClipContents = true, MouseFilter = MouseFilterEnum.Ignore };
         _sidebar.AddChild(_sidebarClip);
@@ -548,11 +552,13 @@ public partial class AppShell : Control
     {
         if (open == _sidebarOpen) { return; }
         _sidebarOpen = open;
+        if (open) { _sidebarBackdrop.Active = true; }
         SpaceSidebarIcons(open);
         _sidebarTween?.Kill();
         _sidebarTween = CreateTween().SetParallel().SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Cubic);
         _sidebarTween.TweenMethod(Callable.From<float>(SetSidebarWidth), _sidebarWidth, open ? SidebarFullWidth : SidebarRailWidth, SidebarSlideSeconds);
         _sidebarTween.TweenProperty(_sidebarShade, "modulate:a", open ? 1f : 0f, SidebarSlideSeconds);
+        if (!open) { _sidebarTween.Chain().TweenCallback(Callable.From(() => _sidebarBackdrop.Active = false)); }
     }
 
     private void SetSidebarWidth(float width)

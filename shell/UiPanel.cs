@@ -71,6 +71,11 @@ public partial class UiPanel : Control
         {
             ContentRoot = BuildDefaultChrome();
         }
+
+        if (UseMica)
+        {
+            FreshBackdrop.Attach(ContentRoot);
+        }
     }
 
     public void Open(bool animate = true)
