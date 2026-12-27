@@ -3,7 +3,10 @@ using Godot;
 
 namespace FishUI;
 
-/// <summary>A modal text entry with the on-screen keyboard. A physical keyboard types into it too.</summary>
+/// <summary>
+/// A modal text entry with the on-screen keyboard. A physical keyboard types into it too. With
+/// DeviceKeyboard in use it shows the field alone and the device's own keyboard does the typing.
+/// </summary>
 public partial class TextPrompt : Overlay
 {
     private readonly TaskCompletionSource<string> _result = new();
@@ -13,6 +16,8 @@ public partial class TextPrompt : Overlay
     private string _answer;
     private Label _display;
     private KeyboardGrid _keys;
+    private Button _open;
+    private bool _device;
 
     /// <summary>Completes with the entered text, or null when cancelled.</summary>
     public Task<string> Result => _result.Task;
@@ -41,16 +46,24 @@ public partial class TextPrompt : Overlay
         field.AddChild(_display);
         column.AddChild(field);
 
+        _device = DeviceKeyboard.InUse;
         _keys = new KeyboardGrid(true);
         _keys.Typed += s => { _text += s; Refresh(); };
         _keys.Backspace += DeleteLast;
         _keys.Done += () => Finish(_text);
-        column.AddChild(_keys);
+        // The grid still turns key events into text when the device's keyboard does the typing.
+        if (_device)
+        {
+            field.CustomMinimumSize = new Vector2(760, 0);
+            _open = Ui.Button("Open Keyboard", () => DeviceKeyboard.Show());
+            column.AddChild(_open);
+        }
+        else { column.AddChild(_keys); }
 
         var hints = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End };
         hints.AddThemeConstantOverride("separation", 26);
         hints.AddChild(Ui.Hint(Actions.X, "Delete", 22));
-        hints.AddChild(Ui.Hint(Actions.Y, "Space", 22));
+        if (!_device) { hints.AddChild(Ui.Hint(Actions.Y, "Space", 22)); }
         hints.AddChild(Ui.Hint(Actions.Start, "Done", 22));
         hints.AddChild(Ui.Hint(Actions.Back, "Cancel", 22));
         column.AddChild(hints);
@@ -74,14 +87,19 @@ public partial class TextPrompt : Overlay
         Dismiss();
     }
 
-    public override void FocusDefault() => _keys.FocusFirst();
+    public override void FocusDefault()
+    {
+        if (!_device) { _keys.FocusFirst(); return; }
+        _open.GrabFocus();
+        DeviceKeyboard.Show();
+    }
 
     public override bool OnRawInput(InputEvent e) => _keys.HandleKey(e);
 
     public override bool OnInput(InputEvent e)
     {
         if (e.IsActionPressed(Actions.X, true)) { DeleteLast(); return true; }
-        if (e.IsActionPressed(Actions.Y)) { _text += " "; Refresh(); return true; }
+        if (!_device && e.IsActionPressed(Actions.Y)) { _text += " "; Refresh(); return true; }
         if (e.IsActionPressed(Actions.Start)) { Finish(_text); return true; }
         return false;
     }
