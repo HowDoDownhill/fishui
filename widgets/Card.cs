@@ -8,8 +8,8 @@ public enum CardShape { Poster, Landscape, Square }
 
 /// <summary>
 /// A focusable tile: artwork, title, subtitle, a progress bar and a corner badge. The artwork fills
-/// the card edge to edge inside rounded corners, and the selected card lifts over a drop shadow
-/// while light crosses it.
+/// the card edge to edge inside rounded corners. Every card has a drop shadow and a glass shine on
+/// its top left corner. The selected card lifts, its shadow grows with it and the shine shifts.
 /// An app can subclass it to carry its own item.
 /// </summary>
 public partial class Card : Button
@@ -25,7 +25,7 @@ public partial class Card : Button
     private const double LiftSeconds = 0.12;
 
     /// <summary>
-    /// How far the selected card's shadow reaches above and below it. A scrolling container needs
+    /// How far a card's shadow reaches above and below it. A scrolling container needs
     /// at least this much padding around its cards, or it clips the shadow to a hard edge.
     /// </summary>
     public const int ShadowAbove = ShadowSize - ShadowDrop + 2;
@@ -57,7 +57,6 @@ public partial class Card : Button
 
     private TextureRect _image;
     private Panel _panel;
-    private Panel _shadow;
     private bool _requested;
 
     public Card() { }
@@ -95,16 +94,16 @@ public partial class Card : Button
         AddChild(_body);
         Ui.Fill(_body);
 
-        _shadow = new Panel { Visible = false, ShowBehindParent = true, MouseFilter = MouseFilterEnum.Ignore };
+        var shadow = new Panel { ShowBehindParent = true, MouseFilter = MouseFilterEnum.Ignore };
         var shadowStyle = Ui.Box(new Color(0, 0, 0, 0), CornerRadius);
         shadowStyle.ShadowColor = new Color(0, 0, 0, Appearance.IsLight ? 0.2f : 0.45f);
         shadowStyle.ShadowSize = ShadowSize;
         shadowStyle.ShadowOffset = new Vector2(0, ShadowDrop);
-        _shadow.AddThemeStyleboxOverride("panel", shadowStyle);
+        shadow.AddThemeStyleboxOverride("panel", shadowStyle);
         // The shadow sits under the artwork alone. The title and subtitle lift with it and carry none.
-        _shadow.Position = new Vector2(Padding, Padding);
-        _shadow.Size = imageSize;
-        _body.AddChild(_shadow);
+        shadow.Position = new Vector2(Padding, Padding);
+        shadow.Size = imageSize;
+        _body.AddChild(shadow);
 
         _panel = new Panel { MouseFilter = MouseFilterEnum.Ignore };
         _panel.AddThemeStyleboxOverride("panel", Ui.Box(new Color(0, 0, 0, Appearance.IsLight ? 0.07f : 0.25f), CornerRadius));
@@ -150,7 +149,7 @@ public partial class Card : Button
         }
         if (!string.IsNullOrEmpty(badge)) { _body.AddChild(Badge(badge, width)); }
 
-        // Last in the clip, so the light passes over the progress bar as well.
+        // Last in the clip, so the light lies over the progress bar as well.
         _shine = CardShine.Attach(this, clip, CornerRadius);
 
         FocusEntered += () => SetSelected(true);
@@ -158,11 +157,10 @@ public partial class Card : Button
     }
 
     /// <summary>
-    /// The selected card gains a drop shadow and grows a little.
+    /// The selected card grows a little, and its shadow with it.
     /// </summary>
     private void SetSelected(bool selected)
     {
-        _shadow.Visible = selected;
         _shine.Selected = selected;
 
         _body.PivotOffset = Size / 2.0f;

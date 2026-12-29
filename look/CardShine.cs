@@ -1,28 +1,21 @@
-using System;
-using System.Globalization;
-using System.Linq;
 using Godot;
 
 namespace FishUI;
 
 /// <summary>
-/// A glass shine over a card. Light crosses the card once when the card is selected or the mouse
-/// reaches it, and a faint gloss stays until it is left. Add it over the artwork, inside whatever
-/// cuts the artwork to rounded corners.
+/// A glass shine on a card's top left corner. It is there on every card, and slides a little
+/// further over the card while the card is selected or under the mouse. Add it over the artwork,
+/// inside whatever cuts the artwork to rounded corners.
 /// </summary>
 public partial class CardShine : ColorRect
 {
-    private const double SweepSeconds = 0.85;
-    private const double GlossSeconds = 0.2;
+    private const double MoveSeconds = 0.28;
 
     private static Shader _shader;
 
-    // --shine-at=0.5 after the -- on the command line holds the glint in place, for a still picture.
-    private static readonly float? HeldAt = ReadHeldAt();
-
     private readonly ShaderMaterial _material;
-    private Tween _sweep;
-    private Tween _gloss;
+    private Tween _move;
+    private float _lift;
     private bool _selected;
     private bool _hovered;
 
@@ -30,11 +23,10 @@ public partial class CardShine : ColorRect
     {
         Name = "CardShine";
         MouseFilter = MouseFilterEnum.Ignore;
-        Visible = false;
         _shader ??= GD.Load<Shader>("res://addons/fishui/assets/shaders/card_shine.gdshader");
         _material = new ShaderMaterial { Shader = _shader };
         Material = _material;
-        Resized += TakeSize;
+        Resized += () => _material.SetShaderParameter("card_size", Size);
     }
 
     /// <summary>The radius of the card's corners, for the light along its edge.</summary>
@@ -59,9 +51,8 @@ public partial class CardShine : ColorRect
         get => _selected;
         set
         {
-            if (_selected == value) { return; }
             _selected = value;
-            Show(value);
+            Move();
         }
     }
 
@@ -70,73 +61,29 @@ public partial class CardShine : ColorRect
         get => _hovered;
         set
         {
-            if (_hovered == value) { return; }
             _hovered = value;
-            Show(value);
+            Move();
         }
     }
 
-    private void Show(bool arrived)
+    private void Move()
     {
-        if (arrived) { Sweep(); }
-        FadeGloss(_selected || _hovered);
-    }
-
-    private void Sweep()
-    {
-        _sweep?.Kill();
-        if (HeldAt is float held)
-        {
-            SetSweep(held);
-            return;
-        }
-        if (!IsInsideTree()) { return; }
-        SetSweep(0.0f);
-        _sweep = CreateTween().SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
-        _sweep.TweenMethod(Callable.From<float>(SetSweep), 0.0f, 1.0f, SweepSeconds);
-    }
-
-    private void FadeGloss(bool on)
-    {
-        _gloss?.Kill();
-        if (on)
-        {
-            Visible = true;
-            Modulate = Colors.White;
-        }
+        _move?.Kill();
+        _move = null;
+        float target = _selected || _hovered ? 1.0f : 0.0f;
+        if (Mathf.IsEqualApprox(_lift, target)) { return; }
         if (!IsInsideTree())
         {
-            SetGloss(on ? 1.0f : 0.0f);
-            Visible = on;
+            SetLift(target);
             return;
         }
-        _gloss = CreateTween();
-        _gloss.TweenMethod(Callable.From<float>(SetGloss), _glossNow, on ? 1.0f : 0.0f, GlossSeconds);
-        if (on) { return; }
-        // Leaving a card fades the glint out with the gloss, wherever it had got to.
-        _gloss.Parallel().TweenProperty(this, "modulate:a", 0.0f, GlossSeconds);
-        _gloss.TweenCallback(Callable.From(() => { _sweep?.Kill(); Visible = false; }));
+        _move = CreateTween().SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
+        _move.TweenMethod(Callable.From<float>(SetLift), _lift, target, MoveSeconds);
     }
 
-    private float _glossNow;
-
-    private void SetGloss(float value)
+    private void SetLift(float value)
     {
-        _glossNow = value;
-        _material.SetShaderParameter("gloss", value);
-    }
-
-    private void SetSweep(float value)
-    {
-        _material.SetShaderParameter("sweep", value);
-    }
-
-    private void TakeSize() => _material.SetShaderParameter("card_size", Size);
-
-    private static float? ReadHeldAt()
-    {
-        const string prefix = "--shine-at=";
-        string given = OS.GetCmdlineUserArgs().FirstOrDefault(argument => argument.StartsWith(prefix, StringComparison.Ordinal));
-        return float.TryParse(given?[prefix.Length..], NumberStyles.Float, CultureInfo.InvariantCulture, out float at) ? at : null;
+        _lift = value;
+        _material.SetShaderParameter("lift", value);
     }
 }
