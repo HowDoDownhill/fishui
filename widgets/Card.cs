@@ -8,7 +8,8 @@ public enum CardShape { Poster, Landscape, Square }
 
 /// <summary>
 /// A focusable tile: artwork, title, subtitle, a progress bar and a corner badge. The artwork fills
-/// the card edge to edge inside rounded corners, and the selected card lifts over a drop shadow.
+/// the card edge to edge inside rounded corners, and the selected card lifts over a drop shadow
+/// while light crosses it.
 /// An app can subclass it to carry its own item.
 /// </summary>
 public partial class Card : Button
@@ -52,6 +53,7 @@ public partial class Card : Button
     // resetting the scale.
     private Control _body;
     private Tween _lift;
+    private CardShine _shine;
 
     private TextureRect _image;
     private Panel _panel;
@@ -148,6 +150,9 @@ public partial class Card : Button
         }
         if (!string.IsNullOrEmpty(badge)) { _body.AddChild(Badge(badge, width)); }
 
+        // Last in the clip, so the light passes over the progress bar as well.
+        _shine = CardShine.Attach(this, clip, CornerRadius);
+
         FocusEntered += () => SetSelected(true);
         FocusExited += () => SetSelected(false);
     }
@@ -158,6 +163,7 @@ public partial class Card : Button
     private void SetSelected(bool selected)
     {
         _shadow.Visible = selected;
+        _shine.Selected = selected;
 
         _body.PivotOffset = Size / 2.0f;
         _lift?.Kill();
