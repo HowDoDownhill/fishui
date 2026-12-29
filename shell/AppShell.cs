@@ -50,9 +50,6 @@ public partial class AppShell : Control
     private Label _clock;
     private double _clockIn;
     private string _clockFormat = "system";
-    private PanelContainer _toast;
-    private Label _toastLabel;
-    private Tween _toastTween;
 
     // A shoulder button held this long goes to the screen. A shorter press switches sidebar page.
     private const double ShoulderHoldSeconds = 0.4;
@@ -70,6 +67,9 @@ public partial class AppShell : Control
 
     /// <summary>The layer that holds open overlays.</summary>
     public OverlayHost Overlays { get; private set; }
+
+    /// <summary>Messages that need no answer, at the top right over everything else.</summary>
+    public MessageFeed Feed { get; private set; }
 
     // ---- Hooks for the app ----
 
@@ -204,7 +204,8 @@ public partial class AppShell : Control
             else if (part == PadInput.RT) { Trigger(1); }
         };
 
-        BuildToast();
+        Feed = new MessageFeed();
+        AddChild(Feed);
         RunDeveloperArguments(args);
         _ = StartAsync(args);
     }
@@ -718,32 +719,8 @@ public partial class AppShell : Control
         else { RefreshChrome(); }
     }
 
-    private void BuildToast()
-    {
-        _toastLabel = Ui.Label("", 26);
-        _toast = Ui.MicaPanel(_toastLabel, 28, 16);
-        _toast.Visible = false;
-        _toast.MouseFilter = MouseFilterEnum.Ignore;
-        var holder = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
-        holder.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
-        holder.OffsetTop = 40;
-        holder.OffsetBottom = 120;
-        holder.AddChild(_toast);
-        AddChild(holder);
-    }
-
-    /// <summary>Shows a short message at the top of the window for a few seconds.</summary>
-    public void Toast(string message)
-    {
-        _toastLabel.Text = message;
-        _toast.Visible = true;
-        _toast.Modulate = Colors.White;
-        _toastTween?.Kill();
-        _toastTween = CreateTween();
-        _toastTween.TweenInterval(3.5);
-        _toastTween.TweenProperty(_toast, "modulate:a", 0f, 0.4);
-        _toastTween.TweenCallback(Callable.From(() => _toast.Visible = false));
-    }
+    /// <summary>Shows a short message in the feed at the top right of the window.</summary>
+    public void Toast(string message) => Feed.Post(message);
 
     public static bool IsFullscreen =>
         DisplayServer.WindowGetMode() is DisplayServer.WindowMode.Fullscreen or DisplayServer.WindowMode.ExclusiveFullscreen;
