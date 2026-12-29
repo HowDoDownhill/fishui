@@ -6,8 +6,8 @@ namespace FishUI;
 public static class MicaShadow
 {
     public static readonly Color DefaultColor = new Color(0f, 0f, 0f, 0.3f);
-    public static readonly Vector2 DefaultOffset = new Vector2(0f, 4f);
-    public const int DefaultSize = 16;
+    public static readonly Vector2 DefaultOffset = new Vector2(0f, 3f);
+    public const int DefaultSize = 10;
 
     public static void Attach(Control panel, Color color, int size = DefaultSize, Vector2? offset = null)
     {

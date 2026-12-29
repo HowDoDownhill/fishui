@@ -42,7 +42,7 @@ public static class Appearance
 
     // How much of the palette's background colour the bars lay over the window background.
     private const float ChromeOpacity = 0.55f;
-    private const int SurfaceShadowSize = 8;
+    private const int SurfaceShadowSize = 5;
 
     // The panel behind content inside a page, such as a form. Recoloured in place by Apply.
     public static readonly StyleBoxFlat SurfaceStyle = CreateSurfaceStyle();

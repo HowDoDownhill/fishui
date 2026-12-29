@@ -19,8 +19,8 @@ public partial class Card : Button
     private const int TextInset = 2;
     private const int TextHeight = 62;
     private const int CornerRadius = 12;
-    private const int ShadowSize = 14;
-    private const int ShadowDrop = 6;
+    private const int ShadowSize = 9;
+    private const int ShadowDrop = 4;
     private const float LiftScale = 1.06f;
     private const double LiftSeconds = 0.12;
 

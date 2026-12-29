@@ -6,8 +6,8 @@ public static class FocusHighlight
 {
     private const int CornerRadius = Ui.Radius;
     private const int CardCornerRadius = 12;
-    private const int LiftShadowSize = 10;
-    private const int LiftShadowDrop = 4;
+    private const int LiftShadowSize = 7;
+    private const int LiftShadowDrop = 3;
 
     // How far the ring sits outside a card. The carousel's card ring uses the same gap.
     public const int RingGap = 4;
@@ -89,8 +89,8 @@ public static class FocusHighlight
         style.BgColor = Appearance.Overlay(0.16f, 0.10f);
         style.SetBorderWidthAll(0);
         style.ShadowColor = new Color(0, 0, 0, Appearance.IsLight ? 0.12f : 0.28f);
-        style.ShadowSize = 8;
-        style.ShadowOffset = new Vector2(0, 3);
+        style.ShadowSize = 5;
+        style.ShadowOffset = new Vector2(0, 2);
     }
 
     private static void ApplyLiftShadow(StyleBoxFlat style)
