@@ -15,6 +15,14 @@ public static class MicaShadow
 
         var shadow = panel.GetNodeOrNull<Panel>("MicaShadow") ?? CreateShadowNode(panel);
         shadow.AddThemeStyleboxOverride("panel", BuildStyle(panel, color, size, offset ?? DefaultOffset));
+
+        if (panel.Material == Ui.Mica)
+            PanelLight.Attach(panel, RadiusOf(panel));
+    }
+
+    private static int RadiusOf(Control panel)
+    {
+        return panel.GetThemeStylebox("panel") is StyleBoxFlat style ? style.CornerRadiusTopLeft : 0;
     }
 
     private static Panel CreateShadowNode(Control panel)
@@ -32,9 +40,7 @@ public static class MicaShadow
 
     private static StyleBoxFlat BuildStyle(Control panel, Color color, int size, Vector2 offset)
     {
-        int radius = 0;
-        if (panel.GetThemeStylebox("panel") is StyleBoxFlat existing)
-            radius = existing.CornerRadiusTopLeft;
+        int radius = RadiusOf(panel);
 
         return new StyleBoxFlat
         {

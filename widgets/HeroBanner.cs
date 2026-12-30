@@ -32,6 +32,7 @@ void fragment() {
 
     private readonly Control _content;
     private readonly TextureRect _art;
+    private readonly PanelTint _tint;
     private readonly Label _eyebrow;
     private readonly Label _title;
     private readonly Label _subtitle;
@@ -50,6 +51,7 @@ void fragment() {
         AddChild(back);
         Ui.Fill(back);
         back.OffsetRight = -Ui.BarInset;
+        _tint = PanelTint.Attach(back, Ui.PanelRadius);
 
         _content = new Control { MouseFilter = MouseFilterEnum.Ignore };
         AddChild(_content);
@@ -68,6 +70,8 @@ void fragment() {
         _art.AnchorLeft = ArtStart;
         _art.Resized += () => ((ShaderMaterial)_art.Material).SetShaderParameter("size", _art.Size);
         ((ShaderMaterial)_art.Material).SetShaderParameter("radius", (float)Ui.PanelRadius);
+
+        PanelLight.RaiseEdge(back, Ui.PanelRadius, _content);
 
         var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Center };
         column.AddThemeConstantOverride("separation", 2);
@@ -104,6 +108,7 @@ void fragment() {
             _subtitle.Text = subtitle ?? "";
             _artTween?.Kill();
             _art.Texture = art;
+            _tint.Display(art);
             _art.Modulate = Colors.White;
         }
 
@@ -130,6 +135,7 @@ void fragment() {
         if (_art.Texture == art) { return; }
         _artTween?.Kill();
         _art.Texture = art;
+        _tint.Display(art);
         if (!IsInsideTree()) { return; }
         _art.Modulate = new Color(1, 1, 1, 0);
         _artTween = CreateTween();
