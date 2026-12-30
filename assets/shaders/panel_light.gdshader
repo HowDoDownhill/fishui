@@ -11,7 +11,7 @@ uniform float edge_strength : hint_range(0.0, 1.0) = 1.0;
 uniform float top_light : hint_range(0.0, 1.0) = 0.045;
 uniform float foot_shade : hint_range(0.0, 1.0) = 0.22;
 
-const vec3 EDGE_COLOR = vec3(0.86, 0.94, 1.0);
+const vec3 EDGE_COLOR = vec3(1.0);
 // How far down a tall panel the light from above reaches.
 const float WASH_HEIGHT = 180.0;
 
@@ -30,11 +30,10 @@ void fragment() {
     float wash = pow(clamp(1.0 - p.y / min(WASH_HEIGHT, panel_size.y), 0.0, 1.0), 1.5) * top_light * wash_strength;
     float shade = clamp(UV.y - 0.55, 0.0, 1.0) * foot_shade * wash_strength;
 
-    // The edge is brightest at the top left and almost gone at the bottom right.
-    float across = UV.x * 0.55 + UV.y * 0.45;
-    float width = max(1.5, 1.25 * pixel);
-    float line = 1.0 - smoothstep(width - 0.5 * pixel, width + 0.5 * pixel, inwards);
-    float edge = line * (0.06 + 0.5 * pow(clamp(1.0 - across * 1.25, 0.0, 1.0), 1.6)) * edge_strength;
+    // The same soft rim as card_shine.gdshader, fading away from the lit corner.
+    float at = (p.x + p.y * 0.55) / panel_size.x;
+    float rim = 1.0 - smoothstep(0.5, 2.5, inwards);
+    float edge = rim * (1.0 - smoothstep(0.0, 1.4, at)) * 0.22 * edge_strength;
 
     // Shade first, then the wash, then the edge, folded into one colour and one alpha.
     float through = (1.0 - shade) * (1.0 - wash) * (1.0 - edge);

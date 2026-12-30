@@ -3,7 +3,7 @@ using Godot;
 namespace FishUI;
 
 /// <summary>
-/// Light resting on a glass panel, from the same top left corner as the cards: a thin bright edge, a
+/// Light resting on a glass panel, from the same top left corner as the cards: the cards' soft rim, a
 /// soft wash at the top and a little shade at the foot. MicaShadow adds it to every frosted panel.
 /// </summary>
 public partial class PanelLight : PanelLayer
