@@ -77,6 +77,16 @@ public partial class Card : Button
         _ => new Vector2(width, width),
     };
 
+    private const float BarInset = 14;
+    private const float BarHeight = 6;
+
+    private static Panel Bar(Vector2 position, float length, Color color)
+    {
+        var bar = new Panel { Position = position, Size = new Vector2(length, BarHeight), MouseFilter = MouseFilterEnum.Ignore };
+        bar.AddThemeStyleboxOverride("panel", Ui.Box(color, (int)(BarHeight / 2)));
+        return bar;
+    }
+
     /// <summary>Builds the card. A subclass with its own constructor calls this once.</summary>
     protected void Build(string title, string subtitle, CardShape shape, int width, double progress = 0, string badge = null, bool showText = true)
     {
@@ -143,9 +153,12 @@ public partial class Card : Button
 
         if (progress > 0)
         {
-            var bar = new Vector2(0, imageSize.Y - 8);
-            clip.AddChild(new ColorRect { Color = new Color(0, 0, 0, 0.6f), Position = bar, Size = new Vector2(width, 8), MouseFilter = MouseFilterEnum.Ignore });
-            clip.AddChild(new ColorRect { Color = Ui.Accent, Position = bar, Size = new Vector2(width * (float)(Math.Min(progress, 100) / 100.0), 8), MouseFilter = MouseFilterEnum.Ignore });
+            // Set in from the edges, so its round ends stay clear of the card's corners.
+            var bar = new Vector2(BarInset, imageSize.Y - BarInset - BarHeight);
+            var length = width - BarInset * 2;
+            var watched = Math.Max(BarHeight, length * (float)(Math.Min(progress, 100) / 100.0));
+            clip.AddChild(Bar(bar, length, new Color(0, 0, 0, 0.6f)));
+            clip.AddChild(Bar(bar, watched, Ui.Accent));
         }
         if (!string.IsNullOrEmpty(badge)) { _body.AddChild(Badge(badge, width)); }
 

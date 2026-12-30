@@ -20,7 +20,7 @@ public partial class ProgressOverlay : Overlay
         panel.AddChild(Ui.Pad(column, 32, 26, 32, 28));
         _status = Ui.Label(_initial ?? "", variation: "TitleLabel");
         column.AddChild(_status);
-        _bar = new ProgressBar { MinValue = 0, MaxValue = 100, ShowPercentage = false, CustomMinimumSize = new Vector2(0, 14), Value = _value * 100 };
+        _bar = new ProgressBar { MinValue = 0, MaxValue = 100, ShowPercentage = false, Value = _value * 100 };
         column.AddChild(_bar);
     }
 
