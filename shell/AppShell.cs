@@ -422,7 +422,7 @@ public partial class AppShell : Control
         _clock = Ui.Label("", variation: "TitleLabel");
         row.AddChild(_clock);
 
-        _topBar = Ui.RaisedBar(row, Ui.ChromePad, 12, top: true);
+        _topBar = Ui.RaisedBar(new TitleRow(row, _clock), Ui.ChromePad, 12, top: true);
         _topBar.Visible = false;
         layout.AddChild(_topBar);
     }
@@ -653,15 +653,8 @@ public partial class AppShell : Control
     {
         // Chords work on every page, so their prompts keep the left. The page's own prompts keep the right.
         _chordHints = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-        _hints = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End, MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-        row.AddThemeConstantOverride("separation", 32);
-        foreach (var group in new[] { _chordHints, _hints })
-        {
-            group.AddThemeConstantOverride("separation", 32);
-            row.AddChild(group);
-        }
-        _footer = Ui.RaisedBar(row, Ui.ChromePad, 10, top: false);
+        _hints = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End, MouseFilter = MouseFilterEnum.Ignore };
+        _footer = Ui.RaisedBar(new PromptRow(_chordHints, _hints), Ui.ChromePad, 10, top: false);
         layout.AddChild(_footer);
     }
 
