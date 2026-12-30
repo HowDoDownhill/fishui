@@ -48,6 +48,12 @@ public static class Palettes
     /// </summary>
     public const string Artwork = "Artwork";
 
+    /// <summary>
+    /// The background that keeps one picture the user picked, set with ArtBackground.WallpaperPath. An
+    /// app adds it to its choices next to a way to pick the picture, such as PicturePicker.
+    /// </summary>
+    public const string Wallpaper = "Wallpaper";
+
     public static IEnumerable<string> Names => All.Select(palette => palette.Name);
 
     /// <summary>The palette with this name, or the default palette when there is none.</summary>
@@ -66,7 +72,8 @@ public static class Palettes
 
     public static string BackgroundShaderPath(string name)
     {
-        if (name != Artwork && !Backgrounds.Contains(name)) { name = DefaultBackground; }
+        if (name is not (Artwork or Wallpaper) && !Backgrounds.Contains(name)) { name = DefaultBackground; }
+        if (name == Wallpaper) { name = Artwork; }
         return $"{FishPaths.Backgrounds}bg_{name.ToLowerInvariant()}.gdshader";
     }
 }

@@ -112,6 +112,15 @@ public partial class OverlayHost : Control
         return prompt.Result;
     }
 
+    /// <summary>Asks for a picture file, with a preview of each. Null when cancelled.</summary>
+    /// <param name="current">The picture in use now, which the list opens on.</param>
+    public Task<string> PickPictureAsync(string title, string current = null)
+    {
+        var picker = new PicturePicker(title, current);
+        Open(picker);
+        return picker.Result;
+    }
+
     /// <summary>Gives the top overlay first look at an input event. True when it used the event.</summary>
     public bool HandleRawInput(InputEvent e) => Top?.OnRawInput(e) ?? false;
 

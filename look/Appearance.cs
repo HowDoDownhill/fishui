@@ -110,7 +110,7 @@ public static class Appearance
     // The palette last applied.
     public static Palette Current { get; private set; } = Palettes.Find(null);
 
-    // The background last applied, one of Palettes.Backgrounds or Palettes.Artwork.
+    // The background last applied, one of Palettes.Backgrounds, Palettes.Artwork or Palettes.Wallpaper.
     public static string BackgroundName { get; private set; } = Palettes.DefaultBackground;
 
     // Applies a built-in palette by name. An unknown name gets the default palette.

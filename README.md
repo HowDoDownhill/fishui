@@ -127,6 +127,8 @@ redraw.
   art. Add it to the app's list of backgrounds, then call `ArtBackground.Display(texture)` when the
   picture should change. It waits for the selection to settle, fades, and dims the picture toward the
   palette. `ArtBackground.Showing` says whether loading a picture is worth it.
+- `Palettes.Wallpaper` keeps one picture the user picked, holding still. Add it to the app's list, save
+  the path from `PickPictureAsync`, and set `ArtBackground.WallpaperPath`.
 - `Appearance.Styles` is Glass and Simple. Both share one layout: raised bars
   and panels with rounded corners. Glass adds the animated background and frosts every panel.
   Simple draws flat colours and turns on Godot's low-processor mode.
@@ -176,6 +178,7 @@ An app that has its own root node can use the look without `AppShell`: call `App
 | `SettingsPage`, `SettingRow` | Sections on the left, rows on the right, help for the focused row. |
 | `CarouselButton` | A value stepped left and right, as used in setting rows. |
 | `MenuOverlay`, `JumpOverlay`, `TextPrompt`, `ProgressOverlay` | The modal overlays behind the shell's calls. |
+| `PicturePicker` | Picks a picture file from the device's folders with a controller, with a preview. `PickPictureAsync` opens it. |
 | `KeyboardGrid` | The on-screen keyboard, for use outside `TextPrompt`. |
 | `FocusScroller` | Scrolls a `ScrollContainer` to follow focus with a margin, or to align a section. |
 | `SeekBar` | A position bar with marks and a scrub preview. |

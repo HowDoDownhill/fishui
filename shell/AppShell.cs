@@ -398,6 +398,9 @@ public partial class AppShell : Control
     public Task<string> PromptAsync(string title, string initial = "", bool secret = false) =>
         Overlays.PromptAsync(title, initial, secret);
 
+    /// <summary>Asks for a picture file, with a preview of each. Null when cancelled.</summary>
+    public Task<string> PickPictureAsync(string title, string current = null) => Overlays.PickPictureAsync(title, current);
+
     // ---- Chrome ----
 
     /// <summary>The bar across the top: the app's title, the page, its status, and the clock.</summary>

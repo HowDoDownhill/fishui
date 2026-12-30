@@ -1,8 +1,8 @@
 shader_type canvas_item;
 
 // Artwork: a game's or movie's picture across the whole window, dimmed toward the palette so text and
-// cards on it stay readable. ArtBackground supplies the pictures and fades between them. With no
-// picture it is a soft gradient of the palette.
+// cards on it stay readable. The Wallpaper background is this one with a picture that holds still.
+// ArtBackground supplies the pictures and fades between them. With no picture it is a soft gradient of the palette.
 
 #include "res://addons/fishui/assets/shaders/backgrounds/bg_common.gdshaderinc"
 
@@ -15,6 +15,8 @@ uniform float has_to = 0.0;
 uniform float fade : hint_range(0.0, 1.0) = 1.0;
 // How far the picture is pulled toward the palette's background colour.
 uniform float art_dim : hint_range(0.0, 1.0) = 0.45;
+// 1 lets the picture drift slowly. 0 holds it still and shows all of it that fits.
+uniform float art_drift : hint_range(0.0, 1.0) = 1.0;
 
 // Fills the window and keeps the picture's shape, cutting off what does not fit. The picture is a
 // little larger than the window, which gives the slow drift room to move.
@@ -22,7 +24,7 @@ vec2 cover(vec2 uv, vec2 window, vec2 art, vec2 drift) {
     float window_shape = window.x / window.y;
     float art_shape = art.x / art.y;
     vec2 part = art_shape > window_shape ? vec2(window_shape / art_shape, 1.0) : vec2(1.0, art_shape / window_shape);
-    return 0.5 + ((uv - 0.5) * 0.95 + drift * 0.024) * part;
+    return 0.5 + ((uv - 0.5) * mix(1.0, 0.95, art_drift) + drift * 0.024 * art_drift) * part;
 }
 
 void fragment() {
