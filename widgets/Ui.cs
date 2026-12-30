@@ -65,12 +65,12 @@ public static class Ui
     }
 
     /// <summary>
-    /// The box behind the list button for the page or section being shown: a faint rounded
-    /// accent wash.
+    /// The box behind the list button for the page or section being shown: a rounded wash
+    /// of the palette's accent.
     /// </summary>
     public static StyleBoxFlat CurrentMarker()
     {
-        return Box(new Color(Appearance.Accent, 0.16f), Radius, padX: 18, padY: 8);
+        return Box(Appearance.AccentWash, Radius, padX: 18, padY: 8);
     }
 
     /// <summary>

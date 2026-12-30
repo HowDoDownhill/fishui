@@ -58,7 +58,8 @@ public static class Appearance
     }
 
     // Below this saturation a palette has no hue worth keeping, and the accent goes neutral.
-    private const float NeutralAccentSaturation = 0.05f;
+    // Noir's greys sit just under it.
+    private const float NeutralAccentSaturation = 0.15f;
 
     public static bool IsSimple { get; private set; }
     public static bool IsLight { get; private set; }
@@ -75,6 +76,22 @@ public static class Appearance
     public static Color MutedText => IsLight ? new Color(0.33f, 0.34f, 0.37f) : new Color(0.6f, 0.6f, 0.6f);
     public static Color WarningText => IsLight ? new Color(0.62f, 0.34f, 0.0f) : new Color(1.0f, 0.75f, 0.38f);
     public static Color AccentText => Accent;
+
+    // The box behind the page or section being shown. The accent is pale on dark palettes, for text and
+    // thin lines, and a faint wash of it takes on the panel's colour. This is a deeper shade, strong
+    // enough to keep the accent's own hue.
+    public static Color AccentWash
+    {
+        get
+        {
+            if (Accent.S < NeutralAccentSaturation)
+            {
+                return new Color(Accent, 0.2f);
+            }
+
+            return IsLight ? new Color(Accent, 0.3f) : new Color(Color.FromHsv(Accent.H, 0.7f, 0.85f), 0.5f);
+        }
+    }
 
     // Icons drawn white in the artwork are multiplied by this, so they follow the text.
     public static Color IconTint => IsLight ? new Color(0.2f, 0.21f, 0.24f) : Colors.White;
