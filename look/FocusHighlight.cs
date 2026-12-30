@@ -4,7 +4,7 @@ namespace FishUI;
 
 public static class FocusHighlight
 {
-    private const int CornerRadius = Ui.Radius;
+    internal const int CornerRadius = Ui.Radius;
     private const int CardCornerRadius = 12;
     private const int LiftShadowSize = 7;
     private const int LiftShadowDrop = 3;
@@ -76,7 +76,8 @@ public static class FocusHighlight
     }
 
     // The selection on a button or row is a raised face: a soft rounded wash with a light shadow
-    // under it and no outline. Cards lift themselves and get the deeper shadow.
+    // under it, lit from the top left like the cards and panels. SelectionIndicator adds the light.
+    // Cards lift themselves and get the deeper shadow.
     public static void Restyle()
     {
         ApplyIndicatorColors(IndicatorStyle);
@@ -86,10 +87,10 @@ public static class FocusHighlight
 
     private static void ApplyIndicatorColors(StyleBoxFlat style)
     {
-        style.BgColor = Appearance.Overlay(0.16f, 0.10f);
+        style.BgColor = Appearance.Overlay(0.16f, 0.03f);
         style.SetBorderWidthAll(0);
-        style.ShadowColor = new Color(0, 0, 0, Appearance.IsLight ? 0.12f : 0.28f);
-        style.ShadowSize = 5;
+        style.ShadowColor = new Color(0, 0, 0, Appearance.IsLight ? 0.16f : 0.34f);
+        style.ShadowSize = 6;
         style.ShadowOffset = new Vector2(0, 2);
     }
 

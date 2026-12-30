@@ -63,7 +63,7 @@ public abstract partial class PanelLayer : Control
 
     private static ImageTexture _white;
 
-    private static ImageTexture WhitePixel
+    internal static ImageTexture WhitePixel
     {
         get
         {

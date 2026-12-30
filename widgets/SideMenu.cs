@@ -70,10 +70,11 @@ public partial class SideMenu : Overlay
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
             VerticalScrollMode = ScrollContainer.ScrollMode.ShowNever,
         };
-        scroll.AddChild(list);
+        var content = Ui.Pad(list, Ui.SelectionRoom, Ui.SelectionRoom, Ui.SelectionRoom, Ui.SelectionRoom);
+        scroll.AddChild(content);
         // The margin is wide enough that the first choice of a group brings its heading into view.
-        FocusScroller.KeepVisible(scroll, list, FocusMargin, vertical: true);
-        panel.AddChild(Ui.Pad(scroll, 14, 20, 14, 16));
+        FocusScroller.KeepVisible(scroll, content, FocusMargin, vertical: true);
+        panel.AddChild(Ui.Pad(scroll, 14 - Ui.SelectionRoom, 20 - Ui.SelectionRoom, 14 - Ui.SelectionRoom, 16 - Ui.SelectionRoom));
         Ui.ConfineVertical(_buttons);
 
         AboutToOpen += () =>

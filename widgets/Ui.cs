@@ -23,6 +23,12 @@ public static class Ui
     /// <summary>Corner radius of buttons, keys and other small boxes.</summary>
     public const int Radius = 10;
 
+    /// <summary>
+    /// Room to leave around the buttons inside a scrolling list. A selected button rises a little past
+    /// its own edges and casts a shadow, and the list would cut both off.
+    /// </summary>
+    public const int SelectionRoom = 10;
+
     /// <summary>Corner radius of panels and overlays.</summary>
     public const int PanelRadius = 14;
 

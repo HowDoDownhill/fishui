@@ -42,10 +42,12 @@ public partial class SettingsPage : HBoxContainer
         };
         _list = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _list.AddThemeConstantOverride("separation", 0);
-        scroll.AddChild(_list);
-        FocusScroller.KeepVisible(scroll, _list, 70, vertical: true);
+        // Each row has a margin of its own, which is the other half of the room the selection needs.
+        var content = Ui.Pad(_list, 5, 5, 5, 5);
+        scroll.AddChild(content);
+        FocusScroller.KeepVisible(scroll, content, 70, vertical: true);
         right.AddChild(scroll);
-        var optionPanel = Ui.Panel(right, 10, 12);
+        var optionPanel = Ui.Panel(right, 5, 7);
         optionPanel.SizeFlagsVertical = SizeFlags.ExpandFill;
         AddChild(Ui.Pad(optionPanel, Ui.BarInset, 0, Ui.BarInset, 0));
     }

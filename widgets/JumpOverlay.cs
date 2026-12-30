@@ -55,7 +55,7 @@ public partial class JumpOverlay : Overlay
             VerticalScrollMode = rows > VisibleRows ? ScrollContainer.ScrollMode.Auto : ScrollContainer.ScrollMode.ShowNever,
             CustomMinimumSize = new Vector2(Columns * TileWidth + (Columns - 1) * 14 + 24, Math.Min(rows, VisibleRows) * (tileHeight + 12) + 12),
         };
-        var content = Ui.Pad(grid, 6, 6, 6, 6);
+        var content = Ui.Pad(grid, Ui.SelectionRoom, Ui.SelectionRoom, Ui.SelectionRoom, Ui.SelectionRoom);
         scroll.AddChild(content);
         column.AddChild(scroll);
         FocusScroller.KeepVisible(scroll, content, 12, vertical: true);

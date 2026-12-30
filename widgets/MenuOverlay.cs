@@ -7,6 +7,9 @@ namespace FishUI;
 /// <summary>A modal list of choices, used for the Start menu and track pickers.</summary>
 public partial class MenuOverlay : Overlay
 {
+    // Lines the text up with the buttons' labels.
+    private const int TextInset = 18 + Ui.SelectionRoom;
+
     private readonly List<Control> _buttons = new();
     private readonly string _title;
     private readonly IReadOnlyList<(string Label, Action Action)> _items;
@@ -39,14 +42,14 @@ public partial class MenuOverlay : Overlay
     {
         var column = new VBoxContainer { CustomMinimumSize = new Vector2(560, 0) };
         column.AddThemeConstantOverride("separation", 8);
-        panel.AddChild(Ui.Pad(column, 14, 16, 14, 16));
-        column.AddChild(Ui.Pad(Ui.Label(_title, variation: "TitleLabel"), 18, 0, 18, 6));
+        panel.AddChild(Ui.Pad(column, 14 - Ui.SelectionRoom, 16, 14 - Ui.SelectionRoom, 16 - Ui.SelectionRoom));
+        column.AddChild(Ui.Pad(Ui.Label(_title, variation: "TitleLabel"), TextInset, 0, TextInset, 0));
         if (!string.IsNullOrEmpty(_body))
         {
             var body = Ui.Label(_body, 24);
             body.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             body.CustomMinimumSize = new Vector2(680, 0);
-            column.AddChild(Ui.Pad(body, 18, 0, 18, 14));
+            column.AddChild(Ui.Pad(body, TextInset, 0, TextInset, 4));
         }
 
         var scroll = new ScrollContainer
@@ -54,11 +57,11 @@ public partial class MenuOverlay : Overlay
             FollowFocus = true,
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
             VerticalScrollMode = _items.Count > 10 ? ScrollContainer.ScrollMode.Auto : ScrollContainer.ScrollMode.ShowNever,
-            CustomMinimumSize = new Vector2(0, Math.Min(_items.Count, 10) * 52),
+            CustomMinimumSize = new Vector2(0, Math.Min(_items.Count, 10) * 52 + 2 * Ui.SelectionRoom),
         };
         var list = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         list.AddThemeConstantOverride("separation", 5);
-        scroll.AddChild(list);
+        scroll.AddChild(Ui.Pad(list, Ui.SelectionRoom, Ui.SelectionRoom, Ui.SelectionRoom, Ui.SelectionRoom));
         column.AddChild(scroll);
 
         bool hasNotes = Notes != null && System.Linq.Enumerable.Any(Notes, note => !string.IsNullOrEmpty(note));
@@ -68,7 +71,7 @@ public partial class MenuOverlay : Overlay
             _note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             _note.CustomMinimumSize = new Vector2(680, 96);
             _note.Modulate = new Color(1, 1, 1, 0.8f);
-            column.AddChild(Ui.Pad(_note, 18, 8, 18, 0));
+            column.AddChild(Ui.Pad(_note, TextInset, 0, TextInset, Ui.SelectionRoom));
         }
 
         for (int index = 0; index < _items.Count; index++)

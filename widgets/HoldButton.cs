@@ -16,6 +16,9 @@ public partial class HoldButton : Button
     /// <summary>Raised once the button has been held for the full time.</summary>
     public event Action Held;
 
+    // The fill is the whole raised face, cut off at how far the hold has come, so its corners always
+    // match the face's own.
+    private Control _cut;
     private Panel _fill;
     private double _progress;
     private bool _down;
@@ -30,9 +33,11 @@ public partial class HoldButton : Button
         ThemeTypeVariation = "WarningListButton";
         Alignment = HorizontalAlignment.Left;
 
-        _fill = new Panel { ShowBehindParent = true, Visible = false, MouseFilter = MouseFilterEnum.Ignore };
-        _fill.AddThemeStyleboxOverride("panel", Ui.Box(new Color(Appearance.WarningText, 0.35f)));
-        AddChild(_fill);
+        _cut = new Control { ClipContents = true, ShowBehindParent = true, Visible = false, MouseFilter = MouseFilterEnum.Ignore };
+        _fill = new Panel { MouseFilter = MouseFilterEnum.Ignore };
+        _fill.AddThemeStyleboxOverride("panel", Ui.Box(new Color(Appearance.WarningText, 0.25f)));
+        _cut.AddChild(_fill);
+        AddChild(_cut);
 
         if (held != null) { Held += held; }
         ButtonDown += () =>
@@ -43,6 +48,10 @@ public partial class HoldButton : Button
         };
         ButtonUp += () => _down = false;
         FocusExited += () => _down = false;
+        // The fill shows the press. The usual pressed wash on top of it would make the label hard to read.
+        var bare = Ui.Box(new Color(1, 1, 1, 0), padX: 18, padY: 8);
+        AddThemeStyleboxOverride("pressed", bare);
+        AddThemeStyleboxOverride("hover_pressed", bare);
         SetProcess(false);
     }
 
@@ -71,8 +80,10 @@ public partial class HoldButton : Button
 
     private void DrawFill()
     {
-        _fill.Visible = _progress > 0.0;
-        _fill.Position = Vector2.Zero;
-        _fill.Size = new Vector2(Size.X * (float)_progress, Size.Y);
+        var face = new Rect2(Vector2.Zero, Size).Grow(SelectionIndicator.RaiseGrow);
+        _cut.Visible = _progress > 0.0;
+        _cut.Position = face.Position;
+        _cut.Size = new Vector2(face.Size.X * (float)_progress, face.Size.Y);
+        _fill.Size = face.Size;
     }
 }
