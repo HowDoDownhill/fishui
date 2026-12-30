@@ -42,6 +42,12 @@ public static class Palettes
 
     public const string DefaultBackground = "Flow";
 
+    /// <summary>
+    /// The background that shows a picture the app supplies through ArtBackground. It is left out of
+    /// Backgrounds, so an app offers it once it has pictures to give.
+    /// </summary>
+    public const string Artwork = "Artwork";
+
     public static IEnumerable<string> Names => All.Select(palette => palette.Name);
 
     /// <summary>The palette with this name, or the default palette when there is none.</summary>
@@ -60,7 +66,7 @@ public static class Palettes
 
     public static string BackgroundShaderPath(string name)
     {
-        if (!Backgrounds.Contains(name)) { name = DefaultBackground; }
+        if (name != Artwork && !Backgrounds.Contains(name)) { name = DefaultBackground; }
         return $"{FishPaths.Backgrounds}bg_{name.ToLowerInvariant()}.gdshader";
     }
 }

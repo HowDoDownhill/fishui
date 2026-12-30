@@ -93,6 +93,9 @@ public static class Appearance
     // The palette last applied.
     public static Palette Current { get; private set; } = Palettes.Find(null);
 
+    // The background last applied, one of Palettes.Backgrounds or Palettes.Artwork.
+    public static string BackgroundName { get; private set; } = Palettes.DefaultBackground;
+
     // Applies a built-in palette by name. An unknown name gets the default palette.
     public static void Apply(string style, string backgroundName, string paletteName)
     {
@@ -102,6 +105,7 @@ public static class Appearance
     public static void Apply(string style, string backgroundName, Palette colors, float luminosityFloor = DefaultLuminosityFloor)
     {
         Current = colors;
+        BackgroundName = backgroundName;
         IsSimple = style == SimpleStyle;
         IsLight = IsLightBackground(colors.Bg);
         Accent = DeriveAccent(colors.Primary, colors.Secondary);

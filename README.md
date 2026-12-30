@@ -123,6 +123,10 @@ redraw.
 - `Palettes.All` holds the built-in palettes. An app can add its own, or pass a `Palette` straight
   to `Apply`.
 - `Palettes.Backgrounds` names the animated backgrounds.
+- `Palettes.Artwork` is a background that shows a picture, such as a movie's backdrop or a game's key
+  art. Add it to the app's list of backgrounds, then call `ArtBackground.Display(texture)` when the
+  picture should change. It waits for the selection to settle, fades, and dims the picture toward the
+  palette. `ArtBackground.Showing` says whether loading a picture is worth it.
 - `Appearance.Styles` is Glass and Simple. Both share one layout: raised bars
   and panels with rounded corners. Glass adds the animated background and frosts every panel.
   Simple draws flat colours and turns on Godot's low-processor mode.
