@@ -9,6 +9,9 @@ namespace FishUI;
 /// </summary>
 public partial class TextPrompt : Overlay
 {
+    // The field grows to this many lines. Longer text scrolls, so its end stays in view.
+    private const int MostLines = 5;
+
     private readonly TaskCompletionSource<string> _result = new();
     private readonly string _title;
     private readonly bool _secret;
@@ -41,7 +44,9 @@ public partial class TextPrompt : Overlay
         var field = new PanelContainer();
         field.AddThemeStyleboxOverride("panel", Ui.Box(Ui.Surface, Ui.Radius, 2, Ui.Accent, 20, 14));
         _display = Ui.Label("", 34);
-        _display.ClipText = true;
+        _display.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _display.MaxLinesVisible = MostLines;
+        _display.Resized += ShowEnd;
         _display.CustomMinimumSize = new Vector2(0, 46);
         field.AddChild(_display);
         column.AddChild(field);
@@ -78,7 +83,13 @@ public partial class TextPrompt : Overlay
         Refresh();
     }
 
-    private void Refresh() => _display.Text = (_secret ? new string('•', _text.Length) : _text) + "▏";
+    private void Refresh()
+    {
+        _display.Text = (_secret ? new string('•', _text.Length) : _text) + "▏";
+        ShowEnd();
+    }
+
+    private void ShowEnd() => _display.LinesSkipped = Mathf.Max(0, _display.GetLineCount() - MostLines);
 
     private void Finish(string value)
     {
