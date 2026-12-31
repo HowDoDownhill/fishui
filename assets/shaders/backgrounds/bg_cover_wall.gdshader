@@ -7,6 +7,8 @@ shader_type canvas_item;
 
 uniform sampler2D covers : source_color, filter_linear_mipmap, repeat_disable;
 uniform int cover_count = 0;
+// The covers and any blank cards among them, before the wall starts over.
+uniform int cover_slots = 14;
 uniform int row_step = 1;
 // 0 shows blank cards, 1 shows the covers.
 uniform float covers_shown : hint_range(0.0, 1.0) = 0.0;
@@ -50,8 +52,8 @@ void fragment() {
     float shade = hash(cell + 3.0);
     vec3 blank = mix(primary_color.rgb, secondary_color.rgb, shade) * (0.75 + 0.35 * (1.0 - at.y));
     vec3 cover = blank;
-    if (cover_count > 0) {
-        float index = mod(cell.x + cell.y * float(row_step), float(cover_count));
+    float index = mod(cell.x + cell.y * float(row_step), float(cover_slots));
+    if (index < float(cover_count) - 0.5) {
         vec2 slot = vec2(mod(index, GRID.x), floor(index / GRID.x));
         float lod = clamp(log2(CELL.y * pixel / CARD.y / scale), 0.0, 4.0);
         // Half a texel in from the cell's edge, so no neighbour bleeds in.

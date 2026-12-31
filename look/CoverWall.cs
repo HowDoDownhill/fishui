@@ -10,7 +10,7 @@ namespace FishUI;
 /// whole window. When Showing is true and HasCovers is false, call Display with some of the library's
 /// covers, 48 at most. They are drawn small, so thumbnails do. The covers are packed into one texture
 /// away from the main thread and then let go. The wall is dropped when another background is chosen.
-/// Without covers the wall shows blank cards in the palette's colours.
+/// Without covers the wall shows blank cards in the palette's colours, and with only a few it mixes the two.
 /// </summary>
 public static class CoverWall
 {
@@ -23,6 +23,9 @@ public static class CoverWall
     private const int CellWidth = 192;
     private const int CellHeight = 256;
     private const double FadeSeconds = 0.6;
+
+    // With fewer covers than this the rest of the wall stays blank, so one game does not fill it.
+    private const int FewestSlots = 14;
 
     private static ImageTexture _atlas;
     private static int _count;
@@ -134,7 +137,9 @@ public static class CoverWall
         if (material == null) { return; }
         material.SetShaderParameter("covers", _atlas != null ? _atlas : default(Variant));
         material.SetShaderParameter("cover_count", _count);
-        material.SetShaderParameter("row_step", RowStep(_count));
+        var slots = Math.Max(_count, FewestSlots);
+        material.SetShaderParameter("cover_slots", slots);
+        material.SetShaderParameter("row_step", RowStep(slots));
         // Dark text needs a paler wall than light text needs a dark one.
         material.SetShaderParameter("wall_dim", Appearance.IsLight ? 0.66f : 0.56f);
     }
