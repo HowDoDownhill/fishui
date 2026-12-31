@@ -26,6 +26,12 @@ public partial class PanelTint : PanelLayer
         return tint;
     }
 
+    protected override void Restyle()
+    {
+        base.Restyle();
+        Shading.SetShaderParameter("strength", StyleParts.TintStrength);
+    }
+
     public void Display(Texture2D art)
     {
         if (art == _art) { return; }

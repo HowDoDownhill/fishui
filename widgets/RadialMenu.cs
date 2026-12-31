@@ -83,21 +83,20 @@ public partial class RadialMenu : Overlay
     {
         var centre = _dial.Size / 2;
         var span = Mathf.Tau / Count;
-        var surface = new Color(Appearance.SurfaceStyle.BgColor, 0.94f);
 
         for (var i = 0; i < Count; i++)
         {
             var middle = -Mathf.Pi / 2 + span * i;
             var points = Slice(centre, middle - span / 2, middle + span / 2);
             var selected = i == _selected;
-            _dial.DrawColoredPolygon(points, selected ? surface.Lerp(Appearance.Accent, 0.3f) : surface);
+            var (fill, line, width) = StyleParts.Slice(selected);
+            _dial.DrawColoredPolygon(points, fill);
 
             // Every slice has a faint edge, so the ring reads over a dark page. The marked one takes the accent.
             var outline = new Vector2[points.Length + 1];
             points.CopyTo(outline, 0);
             outline[^1] = points[0];
-            if (selected) { _dial.DrawPolyline(outline, Appearance.Accent, 3, true); }
-            else { _dial.DrawPolyline(outline, new Color(Appearance.BodyText, 0.22f), 1.5f, true); }
+            _dial.DrawPolyline(outline, line, width, true);
         }
     }
 
@@ -135,7 +134,7 @@ public partial class RadialMenu : Overlay
         _selected = index;
         for (var i = 0; i < _labels.Count; i++)
         {
-            _labels[i].AddThemeColorOverride("font_color", i == index ? Appearance.StrongText : Appearance.BodyText);
+            _labels[i].AddThemeColorOverride("font_color", i == index ? StyleParts.SliceText : Appearance.BodyText);
         }
         UiSounds.Play(UiSounds.Sound.Move);
         _dial.QueueRedraw();

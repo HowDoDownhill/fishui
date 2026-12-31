@@ -25,6 +25,9 @@ public partial class FreshBackdrop : BackBufferCopy
     {
         if (panel.GetNodeOrNull<FreshBackdrop>(NodeName) is { } existing) { return existing; }
 
+        // The clearer styles make a panel over other content more solid, so its text stays readable.
+        panel.SetInstanceShaderParameter("floating", 1.0f);
+
         // Behind its parent, so the copy is made before the panel is drawn wherever it sits among the children.
         var backdrop = new FreshBackdrop { Name = NodeName, ShowBehindParent = true };
         panel.AddChild(backdrop, false, InternalMode.Front);
@@ -39,6 +42,6 @@ public partial class FreshBackdrop : BackBufferCopy
 
     public override void _ExitTree() => Appearance.Changed -= Refresh;
 
-    // Simple draws panels flat and needs no copy.
-    private void Refresh() => CopyMode = _active && !Appearance.IsSimple ? CopyModeEnum.Viewport : CopyModeEnum.Disabled;
+    // Only the styles that blur what is behind a panel need a copy.
+    private void Refresh() => CopyMode = _active && StyleParts.FrostsPanels ? CopyModeEnum.Viewport : CopyModeEnum.Disabled;
 }

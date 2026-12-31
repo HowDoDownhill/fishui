@@ -27,7 +27,7 @@ internal partial class PanelShadow : Panel
     private void Restyle()
     {
         if (_panel == null) { return; }
-        AddThemeStyleboxOverride("panel", MicaShadow.BuildStyle(_panel, _color, _size, _offset));
+        AddThemeStyleboxOverride("panel", StyleParts.PanelShadow(MicaShadow.RadiusOf(_panel), _color, _size, _offset));
         if (_panel.Material == Ui.Mica) { PanelLight.Attach(_panel, MicaShadow.RadiusOf(_panel)); }
     }
 }

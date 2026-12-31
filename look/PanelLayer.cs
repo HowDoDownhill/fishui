@@ -60,7 +60,9 @@ public abstract partial class PanelLayer : Control
     public override void _Draw()
     {
         if (_panel == null) { return; }
+        // The styles' own light shaders share one name for the size with cards and buttons.
         Shading.SetShaderParameter("panel_size", _panel.Size);
+        Shading.SetShaderParameter("box_size", _panel.Size);
         // Clipping would pin every pixel to the middle of the one-pixel texture.
         DrawTextureRectRegion(WhitePixel, new Rect2(-Position, _panel.Size), UnitUv, clipUV: false);
     }

@@ -65,8 +65,16 @@ public partial class SeekBar : Control
         {
             // While scrubbing the knob shows where the seek will land, and playback keeps its own fill.
             DrawRect(new Rect2(Size.X * Mathf.Min(_value, preview), y, Size.X * Mathf.Abs(preview - _value), 8), new Color(1, 1, 1, 0.45f));
-            DrawCircle(new Vector2(Size.X * preview, Size.Y / 2), 13, Colors.White);
+            DrawKnob(Size.X * preview, 13);
         }
-        else { DrawCircle(new Vector2(Size.X * _value, Size.Y / 2), 11, Colors.White); }
+        else { DrawKnob(Size.X * _value, 11); }
+    }
+
+    // The square styles have a square knob.
+    private void DrawKnob(float x, float radius)
+    {
+        var centre = new Vector2(x, Size.Y / 2);
+        if (Ui.Radius > 0) { DrawCircle(centre, radius, Colors.White); }
+        else { DrawRect(new Rect2(centre - new Vector2(radius * 0.6f, radius), new Vector2(radius * 1.2f, radius * 2)), Colors.White); }
     }
 }

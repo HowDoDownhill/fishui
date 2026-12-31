@@ -18,8 +18,8 @@ public partial class Card : Button
     private const int Padding = 0;
     private const int TextInset = 2;
     private const int TextHeight = 62;
-    private const int ShadowSize = 9;
-    private const int ShadowDrop = 4;
+    private const int ShadowSize = StyleParts.CardShadowSize;
+    private const int ShadowDrop = StyleParts.CardShadowDrop;
     private const float LiftScale = 1.06f;
     private const double LiftSeconds = 0.12;
 
@@ -53,6 +53,7 @@ public partial class Card : Button
     private Control _body;
     private Tween _lift;
     private CardShine _shine;
+    private CardRing _ring;
 
     private TextureRect _image;
     private Panel _panel;
@@ -86,12 +87,10 @@ public partial class Card : Button
         return bar;
     }
 
-    private static StyleBoxFlat ShadowBox()
+    private static StyleBoxFlat CardShadow()
     {
-        var box = Ui.Box(new Color(0, 0, 0, 0), Ui.CardRadius);
-        box.ShadowColor = new Color(0, 0, 0, Appearance.IsLight ? 0.2f : 0.45f);
-        box.ShadowSize = ShadowSize;
-        box.ShadowOffset = new Vector2(0, ShadowDrop);
+        var box = Ui.Box(new Color(0, 0, 0, 0));
+        Ui.Follow(box, Ui.StyleCardShadow);
         return box;
     }
 
@@ -113,18 +112,19 @@ public partial class Card : Button
         Ui.Fill(_body);
 
         var shadow = new Panel { ShowBehindParent = true, MouseFilter = MouseFilterEnum.Ignore };
-        shadow.AddThemeStyleboxOverride("panel", Ui.LiveBox(ShadowBox));
+        shadow.AddThemeStyleboxOverride("panel", CardShadow());
         // The shadow sits under the artwork alone. The title and subtitle lift with it and carry none.
         shadow.Position = new Vector2(Padding, Padding);
         shadow.Size = imageSize;
         _body.AddChild(shadow);
 
         _panel = new Panel { MouseFilter = MouseFilterEnum.Ignore };
-        _panel.AddThemeStyleboxOverride("panel", Ui.LiveBox(() => Ui.Box(new Color(0, 0, 0, Appearance.IsLight ? 0.07f : 0.25f), Ui.CardRadius)));
+        _panel.AddThemeStyleboxOverride("panel", Ui.LiveBox(() => Ui.Box(StyleParts.BlankCard, Ui.CardRadius)));
         // The dark backing sits behind the artwork alone, where it shows until the image arrives.
         _panel.Position = new Vector2(Padding, Padding);
         _panel.Size = imageSize;
         _body.AddChild(_panel);
+        _ring = CardRing.Attach(_panel);
 
         var origin = new Vector2(Padding, Padding);
         var initial = Ui.Label(string.IsNullOrEmpty(title) ? "" : title[..1].ToUpperInvariant(), 72, variation: "MutedLabel");
@@ -179,6 +179,7 @@ public partial class Card : Button
     private void SetSelected(bool selected)
     {
         _shine.Selected = selected;
+        _ring.Selected = selected;
 
         _body.PivotOffset = Size / 2.0f;
         _lift?.Kill();

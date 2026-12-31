@@ -12,7 +12,9 @@ public sealed class SelectionIndicator
     internal const float RaiseGrow = 3.0f;
     private const float ShineRate = 9.0f;
     private const float InvisibleAlpha = 0.01f;
-    private const string LightShaderPath = "res://addons/fishui/assets/shaders/button_light.gdshader";
+    // Retro's bar runs across the item in this many steps.
+    private const int WipeSteps = 6;
+    private const float WipeRate = 16.0f;
 
     private readonly Control host;
     private readonly Rid canvasItem;
@@ -34,6 +36,12 @@ public sealed class SelectionIndicator
     private float drawnAlpha = -1.0f;
     private float drawnShine = -1.0f;
     private int drawnStyleVersion = -1;
+    private bool drawnPressed;
+
+    // The item whose text was turned dark on Retro's bar, and its own colour from before.
+    private Control inked;
+    private Color ownModulate;
+    private int inkedStyleVersion;
 
     public SelectionIndicator(Control host)
     {
@@ -42,7 +50,7 @@ public sealed class SelectionIndicator
         RenderingServer.CanvasItemSetParent(canvasItem, host.GetCanvasItem());
         RenderingServer.CanvasItemSetDrawIndex(canvasItem, -1);
 
-        light = new ShaderMaterial { Shader = GD.Load<Shader>(LightShaderPath) };
+        light = new ShaderMaterial();
         lightItem = RenderingServer.CanvasItemCreate();
         RenderingServer.CanvasItemSetParent(lightItem, canvasItem);
         RenderingServer.CanvasItemSetMaterial(lightItem, light.GetRid());
@@ -61,12 +69,29 @@ public sealed class SelectionIndicator
             // The face leaves the old item at once and rises under the new one.
             alpha = 0.0f;
             shine = 0.0f;
+            RestoreText();
         }
 
         target = area;
         grow = areaGrow;
         ringGrow = areaRingGrow;
         active = true;
+        DarkenText();
+    }
+
+    private void DarkenText()
+    {
+        if (DrawsRing || inked != null || StyleParts.SelectedInk == Colors.White || !GodotObject.IsInstanceValid(target)) { return; }
+        inked = target;
+        ownModulate = target.Modulate;
+        inkedStyleVersion = FocusHighlight.StyleVersion;
+        target.Modulate = ownModulate * StyleParts.SelectedInk;
+    }
+
+    private void RestoreText()
+    {
+        if (GodotObject.IsInstanceValid(inked)) { inked.Modulate = ownModulate; }
+        inked = null;
     }
 
     public void Release(Control area)
@@ -74,6 +99,7 @@ public sealed class SelectionIndicator
         if (area == target)
         {
             active = false;
+            RestoreText();
         }
     }
 
@@ -82,6 +108,14 @@ public sealed class SelectionIndicator
         if (!GodotObject.IsInstanceValid(target) || !target.IsVisibleInTree())
         {
             active = false;
+            RestoreText();
+        }
+
+        if (active && inkedStyleVersion != FocusHighlight.StyleVersion)
+        {
+            RestoreText();
+            DarkenText();
+            inkedStyleVersion = FocusHighlight.StyleVersion;
         }
 
         if (!active && alpha <= 0.0f)
@@ -92,6 +126,13 @@ public sealed class SelectionIndicator
         float fade = 1.0f - Mathf.Exp(-(active ? RiseRate : FadeRate) * (float)delta);
         alpha = Mathf.Lerp(alpha, active ? 1.0f : 0.0f, fade);
 
+        // Retro has no fades: the bar is there or it is gone.
+        bool wipes = StyleParts.IsRetro && !DrawsRing;
+        if (wipes)
+        {
+            alpha = active ? 1.0f : 0.0f;
+        }
+
         if (active && alpha > 0.995f)
         {
             alpha = 1.0f;
@@ -99,7 +140,7 @@ public sealed class SelectionIndicator
 
         if (active)
         {
-            shine = Mathf.Lerp(shine, 1.0f, 1.0f - Mathf.Exp(-ShineRate * (float)delta));
+            shine = Mathf.Lerp(shine, 1.0f, 1.0f - Mathf.Exp(-(wipes ? WipeRate : ShineRate) * (float)delta));
 
             if (shine > 0.995f)
             {
@@ -112,12 +153,19 @@ public sealed class SelectionIndicator
             currentRect = DrawsRing ? targetRect : targetRect.Grow(RaiseGrow * alpha);
         }
 
+        bool pressed = wipes && active && IsPressed;
+
+        if (wipes)
+        {
+            currentRect.Size = new Vector2(currentRect.Size.X * Mathf.Ceil(shine * WipeSteps) / WipeSteps, currentRect.Size.Y);
+        }
+
         if (!active && alpha < InvisibleAlpha)
         {
             alpha = 0.0f;
         }
 
-        if (currentRect == drawnRect && alpha == drawnAlpha && shine == drawnShine && FocusHighlight.StyleVersion == drawnStyleVersion)
+        if (currentRect == drawnRect && alpha == drawnAlpha && shine == drawnShine && pressed == drawnPressed && FocusHighlight.StyleVersion == drawnStyleVersion)
         {
             return;
         }
@@ -125,6 +173,7 @@ public sealed class SelectionIndicator
         drawnRect = currentRect;
         drawnAlpha = alpha;
         drawnShine = shine;
+        drawnPressed = pressed;
         drawnStyleVersion = FocusHighlight.StyleVersion;
 
         RenderingServer.CanvasItemClear(canvasItem);
@@ -133,9 +182,30 @@ public sealed class SelectionIndicator
         if (alpha > 0.0f)
         {
             RenderingServer.CanvasItemSetModulate(canvasItem, new Color(1, 1, 1, alpha));
+            if (wipes)
+            {
+                DrawBlock(pressed);
+                return;
+            }
+
             Style.Draw(canvasItem, currentRect);
             DrawLight();
         }
+    }
+
+    private bool IsPressed => target is BaseButton button ? button.IsPressed() : Input.IsActionPressed("ui_accept");
+
+    // Retro's bar stands on a hard shadow, and a press moves it into the shadow.
+    private void DrawBlock(bool pressed)
+    {
+        if (pressed)
+        {
+            Style.Draw(canvasItem, new Rect2(currentRect.Position + StyleParts.FaceDropOffset, currentRect.Size));
+            return;
+        }
+
+        StyleParts.FaceDrop().Draw(canvasItem, new Rect2(currentRect.Position + StyleParts.FaceDropOffset, currentRect.Size));
+        Style.Draw(canvasItem, currentRect);
     }
 
     // The Simple style is flat, and a card carries its own shine.
@@ -146,18 +216,16 @@ public sealed class SelectionIndicator
             return;
         }
 
+        StyleParts.LightFace(light, shine);
         light.SetShaderParameter("face_size", currentRect.Size);
+        light.SetShaderParameter("box_size", currentRect.Size);
         light.SetShaderParameter("corner_radius", (float)Ui.Radius);
-        light.SetShaderParameter("lift", shine);
-        light.SetShaderParameter("top_light", Appearance.IsLight ? 0.3f : 0.08f);
-        light.SetShaderParameter("foot_shade", Appearance.IsLight ? 0.08f : 0.16f);
-        light.SetShaderParameter("shine_strength", Appearance.IsLight ? 0.4f : 0.16f);
-        light.SetShaderParameter("rim_strength", Appearance.IsLight ? 0.7f : 0.38f);
         RenderingServer.CanvasItemAddTextureRect(lightItem, currentRect, PanelLayer.WhitePixel.GetRid());
     }
 
     public void Free()
     {
+        RestoreText();
         RenderingServer.FreeRid(lightItem);
         RenderingServer.FreeRid(canvasItem);
     }

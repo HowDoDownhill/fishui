@@ -3,7 +3,7 @@ using Godot;
 namespace FishUI;
 
 /// <summary>
-/// A glass shine on a card's top left corner. It is there on every card, and slides a little
+/// The light on a card. Glass has a shine on the top left corner, and other styles draw their own edge. It is there on every card, and slides a little
 /// further over the card while the card is selected or under the mouse. Add it over the artwork,
 /// inside whatever cuts the artwork to rounded corners.
 /// </summary>
@@ -27,7 +27,11 @@ public partial class CardShine : ColorRect
         _shader ??= GD.Load<Shader>("res://addons/fishui/assets/shaders/card_shine.gdshader");
         _material = new ShaderMaterial { Shader = _shader };
         Material = _material;
-        Resized += () => _material.SetShaderParameter("card_size", Size);
+        Resized += () =>
+        {
+            _material.SetShaderParameter("card_size", Size);
+            _material.SetShaderParameter("box_size", Size);
+        };
     }
 
     /// <summary>The radius of the card's corners, for the light along its edge. Null, as it starts, follows Ui.CardRadius.</summary>
@@ -48,7 +52,11 @@ public partial class CardShine : ColorRect
 
     public override void _ExitTree() => Appearance.Changed -= Restyle;
 
-    private void Restyle() => _material.SetShaderParameter("corner_radius", _cornerRadius ?? Ui.CardRadius);
+    private void Restyle()
+    {
+        _material.SetShaderParameter("corner_radius", _cornerRadius ?? Ui.CardRadius);
+        StyleParts.LightCard(_material, _lift);
+    }
 
     /// <summary>Puts a shine over the artwork in clip, driven by the mouse over card. The app sets Selected.</summary>
     public static CardShine Attach(Control card, Control clip, float? cornerRadius = null)
@@ -99,6 +107,6 @@ public partial class CardShine : ColorRect
     private void SetLift(float value)
     {
         _lift = value;
-        _material.SetShaderParameter("lift", value);
+        StyleParts.LightCard(_material, value);
     }
 }

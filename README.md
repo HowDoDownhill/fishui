@@ -1,7 +1,7 @@
 # FishUI
 
 A controller-first interface library for Godot 4.7 and C#. It holds the interface RomBox and Padfin
-share: the Glass and Simple styles, colour palettes, animated backgrounds, frosted overlays, the
+share: six styles from Glass to Simple, colour palettes, animated backgrounds, frosted overlays, the
 gliding selection highlight, controller glyphs, interface sounds, and an app shell with screens,
 overlays and a settings layout.
 
@@ -133,8 +133,16 @@ redraw.
   `Appearance.Changed` is raised with `CoverWall.Showing` true and `CoverWall.HasCovers` false, call
   `CoverWall.Display` with up to 48 images. Thumbnails do.
 - `Appearance.Styles` names the styles, and `Appearance.Style` is the one in use. All share one layout:
-  raised bars and panels over the background. Simple draws flat colours over a still background and
-  turns on Godot's low-processor mode.
+  raised bars and panels over the background.
+  - Glass frosts every panel and lights it from the top left.
+  - Crystal is nearly clear, with a bevel that bends the background along each edge.
+  - Neon has dark panels edged with a lit tube in the accent colour. It has its own light version.
+  - Outline has thin lines and square corners, with no shadows.
+  - Retro has thick borders, hard shadows and monospaced lettering. The selected item's text turns
+    dark on a solid bar.
+  - Simple draws flat colours over a still background and turns on Godot's low-processor mode.
+- `look/StyleParts.cs` holds what each style makes of panels, buttons, cards and small controls. A new
+  style is a name in `Appearance.Styles`, its corners in `StyleCorners` and its cases there.
 - Corners follow the style. Read `Ui.Radius` for small boxes, `Ui.PanelRadius` for panels and
   `Ui.CardRadius` for cards. A piece with a radius of its own passes it through `Ui.Rounded`, which
   makes it square in a square style.
@@ -142,6 +150,9 @@ redraw.
   makes a box and rebuilds it after every change. `Ui.Follow(box, b => ...)` does the same to a box the
   app already has, such as one from a scene. `CardShine`, `PanelTint`, `PanelLight.RaiseEdge` and
   `PanelArtwork` follow by themselves when they are given no radius.
+- An app with cards of its own matches `Card` with `Ui.Follow(box, Ui.StyleCardShadow)`,
+  `Ui.Follow(box, Ui.StyleCardFace)` for a card without a cover, a `CardShine` over the artwork and a
+  `CardRing` around it. Set `Selected` on the last two.
 - Scroll bars are a thin rounded thumb with no track and no arrows. The thumb is faint at rest
   and takes the accent colour under the pointer. `Appearance` styles every `VScrollBar` and
   `HScrollBar` this way, so a list needs no styling of its own. To hide the bar on one list, set

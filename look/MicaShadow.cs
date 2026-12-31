@@ -35,23 +35,6 @@ public static class MicaShadow
         return shadow;
     }
 
-    internal static StyleBoxFlat BuildStyle(Control panel, Color color, int size, Vector2 offset)
-    {
-        int radius = RadiusOf(panel);
-
-        return new StyleBoxFlat
-        {
-            BgColor = new Color(0, 0, 0, 0),
-            ShadowColor = color,
-            ShadowSize = size,
-            ShadowOffset = offset,
-            CornerRadiusTopLeft = radius,
-            CornerRadiusTopRight = radius,
-            CornerRadiusBottomLeft = radius,
-            CornerRadiusBottomRight = radius,
-        };
-    }
-
     public static void AttachToAll(Node root, ShaderMaterial material, Color color, int size = DefaultSize, Vector2? offset = null)
     {
         var found = new List<Control>();

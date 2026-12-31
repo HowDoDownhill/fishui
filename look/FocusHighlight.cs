@@ -13,7 +13,7 @@ public static class FocusHighlight
     // One style for every selection indicator, recoloured in place when the appearance changes.
     public static readonly StyleBoxFlat IndicatorStyle = CreateIndicatorStyle();
 
-    // A selected card gets a soft shadow around it and no fill.
+    // What a selected card gets around it: a soft shadow, a glow or a frame, by style. It has no fill.
     public static readonly StyleBoxFlat RingStyle = CreateRingStyle();
 
     // Bumped by Restyle, so indicators know to redraw with the new colours.
@@ -83,20 +83,12 @@ public static class FocusHighlight
 
     private static void ApplyIndicatorColors(StyleBoxFlat style)
     {
-        style.SetCornerRadiusAll(Ui.Radius);
-        style.BgColor = Appearance.Overlay(0.16f, 0.03f);
-        style.SetBorderWidthAll(0);
-        style.ShadowColor = new Color(0, 0, 0, Appearance.IsLight ? 0.16f : 0.34f);
-        style.ShadowSize = 6;
-        style.ShadowOffset = new Vector2(0, 2);
+        StyleParts.StyleFace(style);
     }
 
     private static void ApplyLiftShadow(StyleBoxFlat style)
     {
-        style.SetCornerRadiusAll(Ui.CardRadius);
-        style.ShadowColor = new Color(0, 0, 0, Appearance.IsLight ? 0.18f : 0.4f);
-        style.ShadowSize = LiftShadowSize;
-        style.ShadowOffset = new Vector2(0, LiftShadowDrop);
+        StyleParts.StyleRing(style, LiftShadowSize, LiftShadowDrop);
     }
 
     public static void Set(Control item, Control area, bool focused)

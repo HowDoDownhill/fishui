@@ -4,7 +4,8 @@ namespace FishUI;
 
 /// <summary>
 /// Light resting on a glass panel, from the same top left corner as the cards: the cards' soft rim, a
-/// soft wash at the top and a little shade at the foot. MicaShadow adds it to every frosted panel.
+/// soft wash at the top and a little shade at the foot. The other styles draw their own edge here, such as
+/// Neon's lit tube. MicaShadow adds it to every raised panel.
 /// </summary>
 public partial class PanelLight : PanelLayer
 {
@@ -50,7 +51,6 @@ public partial class PanelLight : PanelLayer
     protected override void Restyle()
     {
         base.Restyle();
-        Shading.SetShaderParameter("top_light", Appearance.IsLight ? 0.16f : 0.045f);
-        Shading.SetShaderParameter("foot_shade", Appearance.IsLight ? 0.08f : 0.22f);
+        StyleParts.LightPanel(Shading);
     }
 }

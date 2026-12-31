@@ -20,8 +20,6 @@ public static class Appearance
     private const string BackgroundMaterialPath = FishPaths.BackgroundMaterial;
     private const string PanelMaterialPath = FishPaths.MicaMaterial;
     private const string FlatBackgroundShaderPath = FishPaths.Backgrounds + "bg_flat.gdshader";
-    private const string MicaShaderPath = FishPaths.MicaShader;
-    private const string FlatPanelShaderPath = FishPaths.FlatPanelShader;
 
     // For logos and icons drawn straight on the background. Many are white, so on a light palette
     // their grey parts are inked in the text colour.
@@ -45,19 +43,12 @@ public static class Appearance
 
     // How much of the palette's background colour the bars lay over the window background.
     private const float ChromeOpacity = 0.55f;
-    private const int SurfaceShadowSize = 5;
 
     // The panel behind content inside a page, such as a form. Recoloured in place by Apply.
-    public static readonly StyleBoxFlat SurfaceStyle = CreateSurfaceStyle();
+    public static readonly StyleBoxFlat SurfaceStyle = new() { AntiAliasing = true };
 
     // The wash behind the top bar, sidebar and footer. Recoloured in place by Apply.
     public static readonly StyleBoxFlat ChromeStyle = new();
-
-    private static StyleBoxFlat CreateSurfaceStyle()
-    {
-        var style = new StyleBoxFlat { AntiAliasing = true, ShadowSize = SurfaceShadowSize, ShadowOffset = new Vector2(0, 2) };
-        return style;
-    }
 
     // Below this saturation a palette has no hue worth keeping, and the accent goes neutral.
     // Noir's greys sit just under it.
@@ -147,6 +138,7 @@ public static class Appearance
             ApplyTextColors(theme);
             ApplyThemeStyles(theme);
             ApplySwitchIcons(theme);
+            StyleFonts.Apply(theme);
         }
 
         LogoMaterial?.SetShaderParameter("strength", IsLight ? 1.0f : 0.0f);
@@ -190,7 +182,7 @@ public static class Appearance
             return;
         }
 
-        var shader = GD.Load<Shader>(IsSimple ? FlatPanelShaderPath : MicaShaderPath);
+        var shader = GD.Load<Shader>(StyleParts.PanelShader);
         if (shader != null && material.Shader != shader)
         {
             material.Shader = shader;
@@ -201,26 +193,13 @@ public static class Appearance
         Color surface = IsLight
             ? colors.Bg.Lerp(Colors.White, LightPanelLift)
             : Color.FromHsv(colors.Bg.H, colors.Bg.S * DarkPanelSaturation, Mathf.Min(colors.Bg.V + DarkPanelLift, 1.0f));
+        surface = StyleParts.Surface(colors, surface);
         surface.A = 1.0f;
-        SurfaceStyle.SetCornerRadiusAll(Ui.PanelRadius);
-        SurfaceStyle.BgColor = surface;
-        SurfaceStyle.ShadowColor = new Color(0, 0, 0, IsLight ? 0.12f : 0.3f);
+        StyleParts.StyleSurface(SurfaceStyle, surface);
         ChromeStyle.BgColor = new Color(colors.Bg, ChromeOpacity);
 
-        Color tint;
-
-        if (IsSimple)
-        {
-            tint = surface;
-        }
-        else
-        {
-            // Frost over a dark palette tints toward its darkest colour; over a light one, toward its background.
-            tint = IsLight ? colors.Bg : Darkest(colors.Bg, colors.Primary, colors.Secondary);
-            tint.A = colors.Panel.A;
-        }
-
-        material.SetShaderParameter("mix_color", tint);
+        material.SetShaderParameter("mix_color", StyleParts.PanelColor(colors, surface, Darkest(colors.Bg, colors.Primary, colors.Secondary)));
+        material.SetShaderParameter("corner_radius", (float)Ui.PanelRadius);
         material.SetShaderParameter("luminosity_floor", IsLight ? 0.0f : luminosityFloor);
     }
 
@@ -284,10 +263,12 @@ public static class Appearance
             theme.SetStylebox("normal", "LineEdit", textFieldNormalStyle);
         }
 
+        // Godot's own field has a line along its foot, which Glass and Simple keep.
+        LiveBoxes.Copy(ThemeDB.GetDefaultTheme().GetStylebox("normal", "LineEdit") as StyleBoxFlat, textFieldNormalStyle);
         textFieldFocusStyle.SetCornerRadiusAll(Ui.Radius);
         textFieldNormalStyle.SetCornerRadiusAll(Ui.Rounded(TextFieldRadius));
         textFieldFocusStyle.BorderColor = Accent;
-        textFieldNormalStyle.BgColor = IsLight ? Overlay(0.0f, 0.06f) : textFieldDefaultBackground;
+        StyleParts.StyleField(textFieldNormalStyle, IsLight ? Overlay(0.0f, 0.06f) : textFieldDefaultBackground);
     }
 
     private static bool scrollBarsHidden;
@@ -323,20 +304,14 @@ public static class Appearance
         if (theme.GetStylebox("pressed", "ListButton") is StyleBoxFlat pressed)
         {
             pressed.SetCornerRadiusAll(Ui.Radius);
-            pressed.BgColor = Overlay(0.18f, 0.1f);
+            pressed.BgColor = StyleParts.PressedColor;
         }
 
-        if (theme.GetStylebox("background", "ProgressBar") is StyleBoxFlat track)
+        if (theme.GetStylebox("background", "ProgressBar") is StyleBoxFlat track && theme.GetStylebox("fill", "ProgressBar") is StyleBoxFlat fill)
         {
             track.SetCornerRadiusAll(Ui.Rounded(ProgressRadius));
-            track.BgColor = Overlay(0.1f, 0.1f);
-        }
-
-        if (theme.GetStylebox("fill", "ProgressBar") is StyleBoxFlat fill)
-        {
             fill.SetCornerRadiusAll(Ui.Rounded(ProgressRadius));
-            fill.BgColor = Accent;
-            fill.ShadowColor = new Color(Accent, IsLight ? 0.2f : 0.35f);
+            StyleParts.StyleProgress(track, fill);
         }
     }
 
@@ -349,7 +324,7 @@ public static class Appearance
     private static void ApplySwitchIcons(Theme theme)
     {
         string[] names = { "checked", "unchecked", "checked_disabled", "unchecked_disabled", "checked_mirrored", "unchecked_mirrored", "checked_disabled_mirrored", "unchecked_disabled_mirrored" };
-        string key = $"{IsLight}:{Accent.ToHtml()}";
+        string key = $"{Style}:{IsLight}:{Accent.ToHtml()}";
 
         if (key == appliedSwitchKey)
         {
@@ -367,11 +342,11 @@ public static class Appearance
             bool disabled = name.Contains("disabled");
             bool mirrored = name.EndsWith("mirrored");
             bool knobRight = on != mirrored;
-            theme.SetIcon(name, "CheckButton", DrawSwitch(on ? Accent : offTrack, knob, knobRight, disabled ? 0.4f : 1.0f));
+            theme.SetIcon(name, "CheckButton", DrawSwitch(on, on ? Accent : offTrack, knob, knobRight, disabled ? 0.4f : 1.0f));
         }
     }
 
-    private static ImageTexture DrawSwitch(Color track, Color knob, bool knobRight, float opacity)
+    private static ImageTexture DrawSwitch(bool on, Color track, Color knob, bool knobRight, float opacity)
     {
         float radius = SwitchHeight / 2.0f;
         float knobRadius = radius - 3.0f;
@@ -379,7 +354,8 @@ public static class Appearance
         // Invariant formatting: a comma decimal separator would break the SVG.
         string rect = FormattableString.Invariant($"<rect width='{SwitchWidth}' height='{SwitchHeight}' rx='{radius}' fill='#{track.ToHtml(false)}' fill-opacity='{opacity:0.##}'/>");
         string circle = FormattableString.Invariant($"<circle cx='{knobX}' cy='{radius}' r='{knobRadius}' fill='#{knob.ToHtml(false)}' fill-opacity='{opacity:0.##}'/>");
-        string svg = $"<svg xmlns='http://www.w3.org/2000/svg' width='{SwitchWidth}' height='{SwitchHeight}'>{rect}{circle}</svg>";
+        string shapes = StyleParts.Switch(SwitchWidth, SwitchHeight, on, knobRight, opacity) ?? rect + circle;
+        string svg = $"<svg xmlns='http://www.w3.org/2000/svg' width='{SwitchWidth}' height='{SwitchHeight}'>{shapes}</svg>";
 
         var image = new Image();
         image.LoadSvgFromString(svg);

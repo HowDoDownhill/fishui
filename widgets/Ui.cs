@@ -86,6 +86,18 @@ public static class Ui
         LiveBoxes.Add(box, restyle);
     }
 
+    /// <summary>
+    /// Gives a box the current style's card shadow, for an app that draws its own cards. Keep it up to
+    /// date with Follow(box, StyleCardShadow). CardShine and CardRing draw the rest of the card's look.
+    /// </summary>
+    public static void StyleCardShadow(StyleBoxFlat box) => StyleCardShadow(box, StyleParts.CardShadowSize);
+
+    /// <summary>The same with the app's own size for the soft shadow. Outline and Retro have none and ignore it.</summary>
+    public static void StyleCardShadow(StyleBoxFlat box, int size) => StyleParts.CardShadow(box, size);
+
+    /// <summary>Gives a box the current style's face for a card without a cover: Follow(box, StyleCardFace).</summary>
+    public static void StyleCardFace(StyleBoxFlat box) => StyleParts.CardFace(box);
+
     /// <param name="variation">A theme type from app_theme.tres: DisplayLabel, TitleLabel, CaptionLabel, MutedLabel, AccentLabel, WarningLabel.</param>
     public static Label Label(string text, int size = 0, Color? color = null, string variation = null)
     {
@@ -97,12 +109,12 @@ public static class Ui
     }
 
     /// <summary>
-    /// The box behind the list button for the page or section being shown: a rounded wash
-    /// of the palette's accent.
+    /// The box behind the list button for the page or section being shown: a wash of the palette's
+    /// accent, or the style's own marker.
     /// </summary>
     public static StyleBoxFlat CurrentMarker()
     {
-        return LiveBox(() => Box(Appearance.AccentWash, padX: 18, padY: 8));
+        return LiveBox(StyleParts.Marker);
     }
 
     /// <summary>
