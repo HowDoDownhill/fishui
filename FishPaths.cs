@@ -16,5 +16,6 @@ public static class FishPaths
     public const string MicaShader = Assets + "shaders/mica_panel.gdshader";
     public const string FlatPanelShader = Assets + "shaders/flat_panel.gdshader";
     public const string Backgrounds = Assets + "shaders/backgrounds/";
+    public const string Noise = Assets + "textures/noise.png";
     public const string Sounds = Assets + "sounds/";
 }

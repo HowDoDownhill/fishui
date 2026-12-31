@@ -81,7 +81,6 @@ public static class Palettes
     {
         if (name is not (Artwork or Wallpaper or CoverWall) && !Backgrounds.Contains(name)) { name = DefaultBackground; }
         if (name == Wallpaper) { name = Artwork; }
-        var path = $"{FishPaths.Backgrounds}bg_{name.ToLowerInvariant().Replace(" ", "_")}.gdshader";
-        return ResourceLoader.Exists(path) ? path : $"{FishPaths.Backgrounds}bg_{DefaultBackground.ToLowerInvariant()}.gdshader";
+        return $"{FishPaths.Backgrounds}bg_{name.ToLowerInvariant().Replace(" ", "_")}.gdshader";
     }
 }

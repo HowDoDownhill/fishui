@@ -177,6 +177,8 @@ public static class Appearance
         material.SetShaderParameter("bg_color", colors.Bg);
         material.SetShaderParameter("primary_color", colors.Primary);
         material.SetShaderParameter("secondary_color", colors.Secondary);
+        material.SetShaderParameter("accent_color", Accent);
+        material.SetShaderParameter("noise_map", GD.Load<Texture2D>(FishPaths.Noise));
         material.SetShaderParameter("vignette_amount", IsLight ? LightVignette : DarkVignette);
     }
 
