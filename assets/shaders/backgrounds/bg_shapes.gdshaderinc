@@ -14,6 +14,14 @@ float hash12(vec2 p) {
     return fract((p3.x + p3.y) * p3.z);
 }
 
+// The centre of a cell, drifting around on its own path. The backgrounds that look at nine cells for
+// every pixel use it, so it takes one sine and no more.
+vec2 drifting_point(vec2 cell, float time, float reach) {
+    vec2 h = fract(vec2(26214.4, 3276.8) * sin(dot(cell, vec2(41.0, 289.0))));
+    vec2 way = abs(fract(h + time * (0.75 + 0.5 * h.yx)) * 2.0 - 1.0);
+    return 0.5 + reach * (way * way * (6.0 - 4.0 * way) - 1.0);
+}
+
 vec3 hash32(vec2 p) {
     vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
     p3 += dot(p3, p3.yxz + 33.33);

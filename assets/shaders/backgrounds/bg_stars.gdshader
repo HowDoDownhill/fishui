@@ -1,11 +1,11 @@
 shader_type canvas_item;
 
-// Stars: four layers of stars drifting past at their own speed over faint clouds of the palette.
+// Stars: three layers of stars drifting past at their own speed over faint clouds of the palette.
 
 #include "res://addons/fishui/assets/shaders/backgrounds/bg_common.gdshaderinc"
 #include "res://addons/fishui/assets/shaders/backgrounds/bg_shapes.gdshaderinc"
 
-const int LAYERS = 4;
+const int LAYERS = 3;
 
 void fragment() {
     float light = light_palette();
@@ -22,12 +22,12 @@ void fragment() {
     for (int i = 0; i < LAYERS; i++) {
         float z = float(i);
         // The first layer is nearest: larger, sparser and faster.
-        float cells = 7.0 + z * 6.0;
-        vec2 g = p * cells + vec2(t * (0.20 - 0.04 * z), z * 7.3);
+        float cells = 7.0 + z * 7.5;
+        vec2 g = p * cells + vec2(t * (0.20 - 0.05 * z), z * 7.3);
         vec2 id = floor(g);
         vec3 h = hash32(id + z * 31.0);
         float d = length(fract(g) - 0.2 - 0.6 * h.xy);
-        float exists = step(0.5 + 0.06 * z, h.z);
+        float exists = step(0.45, h.z);
         float size = mix(0.6, 1.35, fract(h.z * 17.0));
         float pixel = window.y * scale * cells;
         // A core that never falls below a pixel, so a slow star does not flicker as it moves.
@@ -36,7 +36,7 @@ void fragment() {
         float star = (1.0 - smoothstep(core * 0.4, core * 1.5, d));
         float halo = (1.0 - smoothstep(0.0, core * 6.0, d));
         star += halo * halo * 0.22 * step(z, 1.5);
-        col = mix(col, spark, clamp(star * exists * twinkle * (1.0 - z * 0.16) * mix(0.95, 0.75, light), 0.0, 1.0));
+        col = mix(col, spark, clamp(star * exists * twinkle * (1.0 - z * 0.2) * mix(0.95, 0.75, light), 0.0, 1.0));
     }
 
     COLOR = vec4(finish(col, UV, FRAGCOORD.xy, TIME), 1.0);

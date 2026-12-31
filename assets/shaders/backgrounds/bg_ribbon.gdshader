@@ -5,7 +5,7 @@ shader_type canvas_item;
 #include "res://addons/fishui/assets/shaders/backgrounds/bg_common.gdshaderinc"
 #include "res://addons/fishui/assets/shaders/backgrounds/bg_shapes.gdshaderinc"
 
-const int SHEETS = 7;
+const int SHEETS = 5;
 
 void fragment() {
     float light = light_palette();
@@ -27,9 +27,9 @@ void fragment() {
         float swell = 0.5 + 0.5 * sin(p.x * 2.1 + z * 5.0 + t * 0.17);
         float width = 0.0008 + 0.0032 * swell * swell;
         float crest = 1.0 - smoothstep(width, width + max(window.y * 1.5, 0.0015), abs(d));
-        float under = smoothstep(-window.y, window.y, d) * exp(-max(d, 0.0) * 8.0);
-        float over = smoothstep(-window.y, window.y, -d) * exp(min(d, 0.0) * 26.0);
-        col = mix(col, sheet, under * mix(0.085, 0.10, light) + over * 0.035);
+        float under = smoothstep(-window.y, window.y, d) / (1.0 + d * d * 90.0);
+        float over = smoothstep(-window.y, window.y, -d) / (1.0 + d * d * 900.0);
+        col = mix(col, sheet, under * mix(0.11, 0.13, light) + over * 0.045);
         col = mix(col, spark, crest * (0.18 + 0.42 * swell));
     }
 

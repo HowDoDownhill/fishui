@@ -22,8 +22,7 @@ void fragment() {
     for (int y = -1; y <= 1; y++) {
         for (int x = -1; x <= 1; x++) {
             vec2 step_to = vec2(float(x), float(y));
-            vec3 h = hash32(cell + step_to);
-            vec2 away = step_to + 0.5 + 0.40 * sin(t * 0.13 + 6.2832 * h.xy) - at;
+            vec2 away = step_to + drifting_point(cell + step_to, t * 0.021, 0.40) - at;
             float d = dot(away, away);
             if (d < first) {
                 second = first;

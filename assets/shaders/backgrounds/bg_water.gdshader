@@ -13,8 +13,7 @@ vec2 nearest_two(vec2 q, float t) {
     for (int y = -1; y <= 1; y++) {
         for (int x = -1; x <= 1; x++) {
             vec2 step_to = vec2(float(x), float(y));
-            vec3 h = hash32(cell + step_to);
-            vec2 away = step_to + 0.5 + 0.38 * sin(t * (0.7 + 0.5 * h.z) + 6.2832 * h.xy) - at;
+            vec2 away = step_to + drifting_point(cell + step_to, t * 0.15, 0.38) - at;
             float d = dot(away, away);
             best = d < best.x ? vec2(d, best.x) : vec2(best.x, min(best.y, d));
         }
@@ -37,7 +36,7 @@ void fragment() {
     float ripple = texture(noise_map, p * 0.27 - bend * 0.10 - vec2(t * 0.008, -t * 0.011)).b;
     float fine = 1.0 - smoothstep(0.0, 0.055, abs(ripple - 0.5));
     // The light gathers in some places and thins out in others.
-    float pool = smoothstep(0.25, 0.75, texture(noise_map, p * 0.16 + vec2(-t * 0.004, 0.4)).b);
+    float pool = smoothstep(-0.25, 0.25, bend.x);
 
     float depth = UV.y;
     vec3 col = mix(mix(secondary_color.rgb, primary_color.rgb, depth) * mix(1.1, 1.0, light), bg_color.rgb, 0.15 + 0.6 * depth);
