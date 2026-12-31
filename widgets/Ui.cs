@@ -98,6 +98,15 @@ public static class Ui
     /// <summary>Gives a box the current style's face for a card without a cover: Follow(box, StyleCardFace).</summary>
     public static void StyleCardFace(StyleBoxFlat box) => StyleParts.CardFace(box);
 
+    /// <summary>
+    /// Marks a control that shows its own colours inside a selected item, such as a cover, a coloured
+    /// label or a status dot. Retro darkens the item's text on its bar, and would turn these black.
+    /// Everything inside the control keeps its colours too. It works when the control is added or marked
+    /// while its item is selected. Leave its Modulate alone while the item is selected: the value from
+    /// before comes back afterwards. Pictures that wear Appearance.LogoMaterial need no mark.
+    /// </summary>
+    public static void KeepColors(Control control) => KeptColors.Mark(control);
+
     /// <param name="variation">A theme type from app_theme.tres: DisplayLabel, TitleLabel, CaptionLabel, MutedLabel, AccentLabel, WarningLabel.</param>
     public static Label Label(string text, int size = 0, Color? color = null, string variation = null)
     {

@@ -44,8 +44,9 @@ public sealed class SelectionIndicator
     private Color ownModulate;
     private int inkedStyleVersion;
 
-    // The logos inside it, which keep their colours, with what they had before.
-    private readonly List<(TextureRect Logo, Color Modulate)> logos = new();
+    // The logos and marked controls inside it, which keep their colours, with what they had before.
+    private readonly List<(Control Control, Color Modulate, Material Material)> kept = new();
+    private int keptVersion;
 
     public SelectionIndicator(Control host)
     {
@@ -90,23 +91,28 @@ public sealed class SelectionIndicator
         ownModulate = target.Modulate;
         inkedStyleVersion = FocusHighlight.StyleVersion;
         target.Modulate = ownModulate * StyleParts.SelectedInk;
-        KeepLogos(target);
+        keptVersion = KeptColors.Version;
+        KeepColors(target);
     }
 
-    // A logo gives back the darkening it takes from the item. Its material inks its white parts instead.
-    private void KeepLogos(Node parent)
+    // These give back the darkening they take from the item. A logo's material inks its white parts instead.
+    private void KeepColors(Node parent)
     {
         foreach (Node child in parent.GetChildren())
         {
             if (child is Viewport) { continue; }
-            if (child is TextureRect logo && logo.Material == Appearance.LogoMaterial)
+            bool isLogo = child is TextureRect && ((TextureRect)child).Material == Appearance.LogoMaterial;
+            bool isMarked = KeptColors.Has(child);
+            if (child is Control control && (isLogo || isMarked))
             {
-                logos.Add((logo, logo.Modulate));
+                kept.Add((control, control.Modulate, control.Material));
                 Color ink = StyleParts.SelectedInk;
-                logo.Modulate *= new Color(1.0f / ink.R, 1.0f / ink.G, 1.0f / ink.B);
-                logo.Material = StyleParts.SelectedLogo;
+                control.Modulate *= new Color(1.0f / ink.R, 1.0f / ink.G, 1.0f / ink.B);
+                if (isLogo) { control.Material = StyleParts.SelectedLogo; }
+                // What lies inside it takes the colours it gave back.
+                continue;
             }
-            KeepLogos(child);
+            KeepColors(child);
         }
     }
 
@@ -115,13 +121,13 @@ public sealed class SelectionIndicator
         if (GodotObject.IsInstanceValid(inked)) { inked.Modulate = ownModulate; }
         inked = null;
 
-        foreach (var (logo, modulate) in logos)
+        foreach (var (control, modulate, material) in kept)
         {
-            if (!GodotObject.IsInstanceValid(logo)) { continue; }
-            logo.Modulate = modulate;
-            logo.Material = Appearance.LogoMaterial;
+            if (!GodotObject.IsInstanceValid(control)) { continue; }
+            control.Modulate = modulate;
+            control.Material = material;
         }
-        logos.Clear();
+        kept.Clear();
     }
 
     public void Release(Control area)
@@ -141,7 +147,8 @@ public sealed class SelectionIndicator
             RestoreText();
         }
 
-        if (active && inkedStyleVersion != FocusHighlight.StyleVersion)
+        // The style changed, or a control that keeps its colours came into the tree.
+        if (active && (inkedStyleVersion != FocusHighlight.StyleVersion || (inked != null && keptVersion != KeptColors.Version)))
         {
             RestoreText();
             DarkenText();
