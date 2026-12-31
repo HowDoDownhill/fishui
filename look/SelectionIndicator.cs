@@ -43,7 +43,6 @@ public sealed class SelectionIndicator
         RenderingServer.CanvasItemSetDrawIndex(canvasItem, -1);
 
         light = new ShaderMaterial { Shader = GD.Load<Shader>(LightShaderPath) };
-        light.SetShaderParameter("corner_radius", (float)FocusHighlight.CornerRadius);
         lightItem = RenderingServer.CanvasItemCreate();
         RenderingServer.CanvasItemSetParent(lightItem, canvasItem);
         RenderingServer.CanvasItemSetMaterial(lightItem, light.GetRid());
@@ -148,6 +147,7 @@ public sealed class SelectionIndicator
         }
 
         light.SetShaderParameter("face_size", currentRect.Size);
+        light.SetShaderParameter("corner_radius", (float)Ui.Radius);
         light.SetShaderParameter("lift", shine);
         light.SetShaderParameter("top_light", Appearance.IsLight ? 0.3f : 0.08f);
         light.SetShaderParameter("foot_shade", Appearance.IsLight ? 0.08f : 0.16f);

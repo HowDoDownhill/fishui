@@ -35,7 +35,7 @@ public partial class HoldButton : Button
 
         _cut = new Control { ClipContents = true, ShowBehindParent = true, Visible = false, MouseFilter = MouseFilterEnum.Ignore };
         _fill = new Panel { MouseFilter = MouseFilterEnum.Ignore };
-        _fill.AddThemeStyleboxOverride("panel", Ui.Box(new Color(Appearance.WarningText, 0.25f)));
+        _fill.AddThemeStyleboxOverride("panel", Ui.LiveBox(() => Ui.Box(new Color(Appearance.WarningText, 0.25f))));
         _cut.AddChild(_fill);
         AddChild(_cut);
 
@@ -49,7 +49,7 @@ public partial class HoldButton : Button
         ButtonUp += () => _down = false;
         FocusExited += () => _down = false;
         // The fill shows the press. The usual pressed wash on top of it would make the label hard to read.
-        var bare = Ui.Box(new Color(1, 1, 1, 0), padX: 18, padY: 8);
+        var bare = Ui.LiveBox(() => Ui.Box(new Color(1, 1, 1, 0), padX: 18, padY: 8));
         AddThemeStyleboxOverride("pressed", bare);
         AddThemeStyleboxOverride("hover_pressed", bare);
         SetProcess(false);

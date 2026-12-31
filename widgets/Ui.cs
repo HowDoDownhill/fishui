@@ -20,8 +20,8 @@ public static class Ui
     /// <summary>Left and right padding inside the top bar and footer.</summary>
     public const int ChromePad = 28;
 
-    /// <summary>Corner radius of buttons, keys and other small boxes.</summary>
-    public const int Radius = 10;
+    /// <summary>Corner radius of buttons, keys and other small boxes. It follows the style.</summary>
+    public static int Radius => Appearance.Corners.Button;
 
     /// <summary>
     /// Room to leave around the buttons inside a scrolling list. A selected button rises a little past
@@ -29,8 +29,14 @@ public static class Ui
     /// </summary>
     public const int SelectionRoom = 10;
 
-    /// <summary>Corner radius of panels and overlays.</summary>
-    public const int PanelRadius = 14;
+    /// <summary>Corner radius of panels and overlays. It follows the style.</summary>
+    public static int PanelRadius => Appearance.Corners.Panel;
+
+    /// <summary>Corner radius of cards and covers. It follows the style.</summary>
+    public static int CardRadius => Appearance.Corners.Card;
+
+    /// <summary>A corner radius of its own for a small piece, such as a badge or a bar. A square style makes it 0.</summary>
+    public static int Rounded(int radius) => Radius > 0 ? radius : 0;
 
     public static Color Text => Appearance.Text;
     public static Color TextDim => Appearance.CaptionText;
@@ -41,10 +47,15 @@ public static class Ui
 
     public static ShaderMaterial Mica => GD.Load<ShaderMaterial>(MicaMaterialPath);
 
-    public static StyleBoxFlat Box(Color bg, int radius = Radius, int border = 0, Color? borderColor = null, int padX = 0, int padY = 0, int expand = 0)
+    /// <summary>
+    /// A box as the style and palette are now. Wrap it in LiveBox when it stays on screen while the
+    /// appearance changes.
+    /// </summary>
+    /// <param name="radius">The corner radius. Without one it is Ui.Radius.</param>
+    public static StyleBoxFlat Box(Color bg, int? radius = null, int border = 0, Color? borderColor = null, int padX = 0, int padY = 0, int expand = 0)
     {
         var box = new StyleBoxFlat { BgColor = bg, BorderColor = borderColor ?? Colors.White, AntiAliasing = true };
-        box.SetCornerRadiusAll(radius);
+        box.SetCornerRadiusAll(radius ?? Radius);
         box.SetBorderWidthAll(border);
         box.SetExpandMarginAll(expand);
         box.ContentMarginLeft = padX;
@@ -52,6 +63,27 @@ public static class Ui
         box.ContentMarginTop = padY;
         box.ContentMarginBottom = padY;
         return box;
+    }
+
+    /// <summary>
+    /// A box that follows the style and palette while it is in use. The function builds it from the
+    /// current values, now and again after every change: LiveBox(() => Box(Surface, CardRadius)).
+    /// </summary>
+    public static StyleBoxFlat LiveBox(System.Func<StyleBoxFlat> build)
+    {
+        var box = build();
+        LiveBoxes.Add(box, live => LiveBoxes.Copy(build(), live));
+        return box;
+    }
+
+    /// <summary>
+    /// Restyles a box the app already has, such as one from a scene, now and after every change of the
+    /// appearance. The function sets only what should follow: Follow(box, b => b.SetCornerRadiusAll(PanelRadius)).
+    /// </summary>
+    public static void Follow(StyleBoxFlat box, System.Action<StyleBoxFlat> restyle)
+    {
+        restyle(box);
+        LiveBoxes.Add(box, restyle);
     }
 
     /// <param name="variation">A theme type from app_theme.tres: DisplayLabel, TitleLabel, CaptionLabel, MutedLabel, AccentLabel, WarningLabel.</param>
@@ -70,7 +102,7 @@ public static class Ui
     /// </summary>
     public static StyleBoxFlat CurrentMarker()
     {
-        return Box(Appearance.AccentWash, Radius, padX: 18, padY: 8);
+        return LiveBox(() => Box(Appearance.AccentWash, padX: 18, padY: 8));
     }
 
     /// <summary>
@@ -91,8 +123,8 @@ public static class Ui
     public static Button ActionButton(string text, System.Action pressed = null)
     {
         var button = Button(text, pressed);
-        button.AddThemeStyleboxOverride("normal", Box(new Color(1, 1, 1, 0), padX: 18, padY: 8));
-        button.AddThemeStyleboxOverride("hover", Box(SurfaceHi, padX: 18, padY: 8));
+        button.AddThemeStyleboxOverride("normal", LiveBox(() => Box(new Color(1, 1, 1, 0), padX: 18, padY: 8)));
+        button.AddThemeStyleboxOverride("hover", LiveBox(() => Box(SurfaceHi, padX: 18, padY: 8)));
         return button;
     }
 
@@ -170,7 +202,7 @@ public static class Ui
     public static PanelContainer MicaPanel(Control content = null, int padX = 24, int padY = 16)
     {
         var panel = new PanelContainer { Material = Mica };
-        panel.AddThemeStyleboxOverride("panel", Box(Colors.Black, PanelRadius));
+        panel.AddThemeStyleboxOverride("panel", LiveBox(() => Box(Colors.Black, PanelRadius)));
         MicaShadow.Attach(panel, MicaShadow.DefaultColor);
         FreshBackdrop.Attach(panel);
         if (content != null) { panel.AddChild(Pad(content, padX, padY, padX, padY)); }
@@ -184,7 +216,7 @@ public static class Ui
     public static void Raise(Control panel)
     {
         panel.Material = Mica;
-        panel.AddThemeStyleboxOverride("panel", Box(Colors.Black, PanelRadius));
+        panel.AddThemeStyleboxOverride("panel", LiveBox(() => Box(Colors.Black, PanelRadius)));
         MicaShadow.Attach(panel, MicaShadow.DefaultColor);
     }
 

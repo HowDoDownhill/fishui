@@ -13,21 +13,18 @@ public static class MicaShadow
     {
         if (panel == null) return;
 
-        var shadow = panel.GetNodeOrNull<Panel>("MicaShadow") ?? CreateShadowNode(panel);
-        shadow.AddThemeStyleboxOverride("panel", BuildStyle(panel, color, size, offset ?? DefaultOffset));
-
-        if (panel.Material == Ui.Mica)
-            PanelLight.Attach(panel, RadiusOf(panel));
+        var shadow = panel.GetNodeOrNull<PanelShadow>("MicaShadow") ?? CreateShadowNode(panel);
+        shadow.Show(panel, color, size, offset ?? DefaultOffset);
     }
 
-    private static int RadiusOf(Control panel)
+    internal static int RadiusOf(Control panel)
     {
         return panel.GetThemeStylebox("panel") is StyleBoxFlat style ? style.CornerRadiusTopLeft : 0;
     }
 
-    private static Panel CreateShadowNode(Control panel)
+    private static PanelShadow CreateShadowNode(Control panel)
     {
-        var shadow = new Panel
+        var shadow = new PanelShadow
         {
             Name = "MicaShadow",
             MouseFilter = Control.MouseFilterEnum.Ignore,
@@ -38,7 +35,7 @@ public static class MicaShadow
         return shadow;
     }
 
-    private static StyleBoxFlat BuildStyle(Control panel, Color color, int size, Vector2 offset)
+    internal static StyleBoxFlat BuildStyle(Control panel, Color color, int size, Vector2 offset)
     {
         int radius = RadiusOf(panel);
 

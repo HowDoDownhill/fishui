@@ -193,6 +193,6 @@ public partial class FeedMessage : PanelContainer
             MessageKind.Problem => new Color("e5605e"),
             _ => Ui.Accent,
         };
-        _mark.AddThemeStyleboxOverride("panel", Ui.Box(color, 3));
+        _mark.AddThemeStyleboxOverride("panel", Ui.LiveBox(() => Ui.Box(color, Ui.Rounded(3))));
     }
 }

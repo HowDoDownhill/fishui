@@ -14,6 +14,7 @@ public partial class CardShine : ColorRect
     private static Shader _shader;
 
     private readonly ShaderMaterial _material;
+    private float? _cornerRadius;
     private Tween _move;
     private float _lift;
     private bool _selected;
@@ -29,14 +30,28 @@ public partial class CardShine : ColorRect
         Resized += () => _material.SetShaderParameter("card_size", Size);
     }
 
-    /// <summary>The radius of the card's corners, for the light along its edge.</summary>
-    public float CornerRadius
+    /// <summary>The radius of the card's corners, for the light along its edge. Null, as it starts, follows Ui.CardRadius.</summary>
+    public float? CornerRadius
     {
-        set => _material.SetShaderParameter("corner_radius", value);
+        set
+        {
+            _cornerRadius = value;
+            Restyle();
+        }
     }
 
+    public override void _EnterTree()
+    {
+        Appearance.Changed += Restyle;
+        Restyle();
+    }
+
+    public override void _ExitTree() => Appearance.Changed -= Restyle;
+
+    private void Restyle() => _material.SetShaderParameter("corner_radius", _cornerRadius ?? Ui.CardRadius);
+
     /// <summary>Puts a shine over the artwork in clip, driven by the mouse over card. The app sets Selected.</summary>
-    public static CardShine Attach(Control card, Control clip, float cornerRadius)
+    public static CardShine Attach(Control card, Control clip, float? cornerRadius = null)
     {
         var shine = new CardShine { CornerRadius = cornerRadius };
         clip.AddChild(shine);

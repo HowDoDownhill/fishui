@@ -3,16 +3,19 @@ using System;
 
 namespace FishUI;
 
-// The app's look. Both styles share one layout: raised bars and panels with rounded corners. Glass
-// adds an animated background and frosts every panel. Simple keeps them all flat and turns on
-// Godot's low-processor mode,
-// so the screen is redrawn only when something on it changes. Either style takes dark text when
-// the palette's background is light.
+// The app's look. Every style shares one layout: raised bars and panels over a background. Simple keeps
+// them flat over a still background and turns on Godot's low-processor mode, so the screen is redrawn
+// only when something on it changes. The other styles have an animated background and panels of their
+// own. Any style takes dark text when the palette's background is light.
 public static class Appearance
 {
     public const string GlassStyle = "Glass";
     public const string SimpleStyle = "Simple";
-    public static readonly string[] Styles = { GlassStyle, SimpleStyle };
+    public const string CrystalStyle = "Crystal";
+    public const string NeonStyle = "Neon";
+    public const string OutlineStyle = "Outline";
+    public const string RetroStyle = "Retro";
+    public static readonly string[] Styles = { GlassStyle, CrystalStyle, NeonStyle, OutlineStyle, RetroStyle, SimpleStyle };
 
     private const string BackgroundMaterialPath = FishPaths.BackgroundMaterial;
     private const string PanelMaterialPath = FishPaths.MicaMaterial;
@@ -53,13 +56,18 @@ public static class Appearance
     private static StyleBoxFlat CreateSurfaceStyle()
     {
         var style = new StyleBoxFlat { AntiAliasing = true, ShadowSize = SurfaceShadowSize, ShadowOffset = new Vector2(0, 2) };
-        style.SetCornerRadiusAll(Ui.PanelRadius);
         return style;
     }
 
     // Below this saturation a palette has no hue worth keeping, and the accent goes neutral.
     // Noir's greys sit just under it.
     private const float NeutralAccentSaturation = 0.15f;
+
+    // The style last applied, one of Styles.
+    public static string Style { get; private set; } = GlassStyle;
+
+    // The corner radii of the current style. Ui.Radius, Ui.PanelRadius and Ui.CardRadius read them.
+    public static StyleCorners Corners { get; private set; } = StyleCorners.For(GlassStyle);
 
     public static bool IsSimple { get; private set; }
     public static bool IsLight { get; private set; }
@@ -110,7 +118,7 @@ public static class Appearance
     // The palette last applied.
     public static Palette Current { get; private set; } = Palettes.Find(null);
 
-    // The background last applied, one of Palettes.Backgrounds, Palettes.Artwork or Palettes.Wallpaper.
+    // The background last applied, one of Palettes.Backgrounds, Palettes.Artwork, Palettes.Wallpaper or Palettes.CoverWall.
     public static string BackgroundName { get; private set; } = Palettes.DefaultBackground;
 
     // Applies a built-in palette by name. An unknown name gets the default palette.
@@ -123,7 +131,10 @@ public static class Appearance
     {
         Current = colors;
         BackgroundName = backgroundName;
-        IsSimple = style == SimpleStyle;
+        // An unknown name, such as one saved by a newer version, gets Glass.
+        Style = Array.IndexOf(Styles, style) >= 0 ? style : GlassStyle;
+        Corners = StyleCorners.For(Style);
+        IsSimple = Style == SimpleStyle;
         IsLight = IsLightBackground(colors.Bg);
         Accent = DeriveAccent(colors.Primary, colors.Secondary);
 
@@ -142,6 +153,7 @@ public static class Appearance
         LogoMaterial?.SetShaderParameter("ink_color", Text);
 
         FocusHighlight.Restyle();
+        LiveBoxes.Refresh();
         OS.LowProcessorUsageMode = IsSimple;
 
         Changed?.Invoke();
@@ -188,6 +200,7 @@ public static class Appearance
             ? colors.Bg.Lerp(Colors.White, LightPanelLift)
             : Color.FromHsv(colors.Bg.H, colors.Bg.S * DarkPanelSaturation, Mathf.Min(colors.Bg.V + DarkPanelLift, 1.0f));
         surface.A = 1.0f;
+        SurfaceStyle.SetCornerRadiusAll(Ui.PanelRadius);
         SurfaceStyle.BgColor = surface;
         SurfaceStyle.ShadowColor = new Color(0, 0, 0, IsLight ? 0.12f : 0.3f);
         ChromeStyle.BgColor = new Color(colors.Bg, ChromeOpacity);
@@ -248,7 +261,8 @@ public static class Appearance
     }
 
     private const int TextFieldFocusWidth = 2;
-    private const int TextFieldFocusRadius = Ui.Radius;
+    // The corners of Godot's own field.
+    private const int TextFieldRadius = 3;
 
     private static StyleBoxFlat textFieldFocusStyle;
     private static StyleBoxFlat textFieldNormalStyle;
@@ -261,7 +275,6 @@ public static class Appearance
         {
             textFieldFocusStyle = new StyleBoxFlat { DrawCenter = false, AntiAliasing = true };
             textFieldFocusStyle.SetBorderWidthAll(TextFieldFocusWidth);
-            textFieldFocusStyle.SetCornerRadiusAll(TextFieldFocusRadius);
             theme.SetStylebox("focus", "LineEdit", textFieldFocusStyle);
 
             textFieldNormalStyle = ThemeDB.GetDefaultTheme().GetStylebox("normal", "LineEdit").Duplicate() as StyleBoxFlat;
@@ -269,6 +282,8 @@ public static class Appearance
             theme.SetStylebox("normal", "LineEdit", textFieldNormalStyle);
         }
 
+        textFieldFocusStyle.SetCornerRadiusAll(Ui.Radius);
+        textFieldNormalStyle.SetCornerRadiusAll(Ui.Rounded(TextFieldRadius));
         textFieldFocusStyle.BorderColor = Accent;
         textFieldNormalStyle.BgColor = IsLight ? Overlay(0.0f, 0.06f) : textFieldDefaultBackground;
     }
@@ -296,6 +311,8 @@ public static class Appearance
         }
     }
 
+    private const int ProgressRadius = 5;
+
     private static void ApplyThemeStyles(Theme theme)
     {
         ApplyTextFieldFocus(theme);
@@ -303,16 +320,19 @@ public static class Appearance
 
         if (theme.GetStylebox("pressed", "ListButton") is StyleBoxFlat pressed)
         {
+            pressed.SetCornerRadiusAll(Ui.Radius);
             pressed.BgColor = Overlay(0.18f, 0.1f);
         }
 
         if (theme.GetStylebox("background", "ProgressBar") is StyleBoxFlat track)
         {
+            track.SetCornerRadiusAll(Ui.Rounded(ProgressRadius));
             track.BgColor = Overlay(0.1f, 0.1f);
         }
 
         if (theme.GetStylebox("fill", "ProgressBar") is StyleBoxFlat fill)
         {
+            fill.SetCornerRadiusAll(Ui.Rounded(ProgressRadius));
             fill.BgColor = Accent;
             fill.ShadowColor = new Color(Accent, IsLight ? 0.2f : 0.35f);
         }

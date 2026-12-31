@@ -16,8 +16,11 @@ public partial class PanelLight : PanelLayer
         Name = name;
     }
 
-    /// <summary>Lights a panel, under its content. Calling it again only updates the corners.</summary>
-    public static PanelLight Attach(Control panel, float cornerRadius)
+    /// <summary>
+    /// Lights a panel, under its content. Calling it again only updates the corners. Without a radius
+    /// they follow Ui.PanelRadius.
+    /// </summary>
+    public static PanelLight Attach(Control panel, float? cornerRadius = null)
     {
         PanelLight light = panel.GetNodeOrNull<PanelLight>(LightName);
         if (light == null)
@@ -33,7 +36,7 @@ public partial class PanelLight : PanelLayer
     /// Draws a panel's bright edge over its content, for a panel whose artwork runs to the edge.
     /// Pass the control holding the artwork when it lies beside the panel.
     /// </summary>
-    public static void RaiseEdge(Control panel, float cornerRadius, Control content = null)
+    public static void RaiseEdge(Control panel, float? cornerRadius = null, Control content = null)
     {
         Control holder = content ?? panel;
         if (holder.GetNodeOrNull(EdgeName) != null) { return; }

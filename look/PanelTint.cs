@@ -18,7 +18,8 @@ public partial class PanelTint : PanelLayer
         Name = "PanelTint";
     }
 
-    public static PanelTint Attach(Control panel, float cornerRadius)
+    /// <summary>Tints a panel. Without a radius its corners follow Ui.PanelRadius.</summary>
+    public static PanelTint Attach(Control panel, float? cornerRadius = null)
     {
         var tint = new PanelTint { CornerRadius = cornerRadius };
         tint.AddTo(panel, InternalMode.Front);

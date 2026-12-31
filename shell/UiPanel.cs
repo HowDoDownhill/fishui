@@ -27,7 +27,8 @@ public partial class UiPanel : Control
     [Export] public float CloseDuration = 0.12f;
     [Export] public float RestingScale = 0.96f;
     [Export] public bool UseMica = true;
-    [Export] public int CornerRadius = Ui.PanelRadius;
+    // -1 follows the style, as Ui.PanelRadius does.
+    [Export] public int CornerRadius = -1;
     [Export] public float BackdropDim = 0.0f;
     [Export] public bool CenterContent = true;
     [Export] public int ShadowSize = MicaShadow.DefaultSize;
@@ -204,14 +205,7 @@ public partial class UiPanel : Control
             panel.Material = GD.Load<ShaderMaterial>(MicaMaterialPath);
         }
 
-        panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat
-        {
-            BgColor = new Color(0, 0, 0, 1f),
-            CornerRadiusTopLeft = CornerRadius,
-            CornerRadiusTopRight = CornerRadius,
-            CornerRadiusBottomLeft = CornerRadius,
-            CornerRadiusBottomRight = CornerRadius
-        });
+        panel.AddThemeStyleboxOverride("panel", Ui.LiveBox(() => Ui.Box(Colors.Black, CornerRadius >= 0 ? CornerRadius : Ui.PanelRadius)));
 
         if (ShadowSize > 0)
         {

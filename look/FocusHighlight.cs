@@ -4,8 +4,6 @@ namespace FishUI;
 
 public static class FocusHighlight
 {
-    internal const int CornerRadius = Ui.Radius;
-    private const int CardCornerRadius = 12;
     private const int LiftShadowSize = 7;
     private const int LiftShadowDrop = 3;
 
@@ -32,7 +30,7 @@ public static class FocusHighlight
         };
 
         style.SetBorderWidthAll(1);
-        style.SetCornerRadiusAll(CornerRadius);
+        Ui.Follow(style, box => box.SetCornerRadiusAll(Ui.Radius));
 
         if (horizontalPadding >= 0)
         {
@@ -57,7 +55,6 @@ public static class FocusHighlight
             AntiAliasing = true
         };
 
-        style.SetCornerRadiusAll(CornerRadius);
         ApplyIndicatorColors(style);
         return style;
     }
@@ -70,7 +67,6 @@ public static class FocusHighlight
             AntiAliasing = true
         };
 
-        style.SetCornerRadiusAll(CardCornerRadius);
         ApplyLiftShadow(style);
         return style;
     }
@@ -87,6 +83,7 @@ public static class FocusHighlight
 
     private static void ApplyIndicatorColors(StyleBoxFlat style)
     {
+        style.SetCornerRadiusAll(Ui.Radius);
         style.BgColor = Appearance.Overlay(0.16f, 0.03f);
         style.SetBorderWidthAll(0);
         style.ShadowColor = new Color(0, 0, 0, Appearance.IsLight ? 0.16f : 0.34f);
@@ -96,6 +93,7 @@ public static class FocusHighlight
 
     private static void ApplyLiftShadow(StyleBoxFlat style)
     {
+        style.SetCornerRadiusAll(Ui.CardRadius);
         style.ShadowColor = new Color(0, 0, 0, Appearance.IsLight ? 0.18f : 0.4f);
         style.ShadowSize = LiftShadowSize;
         style.ShadowOffset = new Vector2(0, LiftShadowDrop);

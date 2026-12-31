@@ -51,7 +51,7 @@ void fragment() {
         AddChild(back);
         Ui.Fill(back);
         back.OffsetRight = -Ui.BarInset;
-        _tint = PanelTint.Attach(back, Ui.PanelRadius);
+        _tint = PanelTint.Attach(back);
 
         _content = new Control { MouseFilter = MouseFilterEnum.Ignore };
         AddChild(_content);
@@ -69,9 +69,8 @@ void fragment() {
         Ui.Fill(_art);
         _art.AnchorLeft = ArtStart;
         _art.Resized += () => ((ShaderMaterial)_art.Material).SetShaderParameter("size", _art.Size);
-        ((ShaderMaterial)_art.Material).SetShaderParameter("radius", (float)Ui.PanelRadius);
 
-        PanelLight.RaiseEdge(back, Ui.PanelRadius, _content);
+        PanelLight.RaiseEdge(back, content: _content);
 
         var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Center };
         column.AddThemeConstantOverride("separation", 2);
@@ -90,6 +89,16 @@ void fragment() {
         column.OffsetLeft = Ui.Margin;
         column.AnchorRight = 0.6f;
     }
+
+    public override void _EnterTree()
+    {
+        Appearance.Changed += Restyle;
+        Restyle();
+    }
+
+    public override void _ExitTree() => Appearance.Changed -= Restyle;
+
+    private void Restyle() => ((ShaderMaterial)_art.Material).SetShaderParameter("radius", (float)Ui.PanelRadius);
 
     /// <summary>Shows an item, fading from the one before it.</summary>
     /// <param name="eyebrow">A short line above the title, such as the row the item is in.</param>

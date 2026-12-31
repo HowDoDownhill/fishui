@@ -129,9 +129,19 @@ redraw.
   palette. `ArtBackground.Showing` says whether loading a picture is worth it.
 - `Palettes.Wallpaper` keeps one picture the user picked, holding still. Add it to the app's list, save
   the path from `PickPictureAsync`, and set `ArtBackground.WallpaperPath`.
-- `Appearance.Styles` is Glass and Simple. Both share one layout: raised bars
-  and panels with rounded corners. Glass adds the animated background and frosts every panel.
-  Simple draws flat colours and turns on Godot's low-processor mode.
+- `Palettes.CoverWall` drifts over a wall of the library's covers. Add it to the app's list, and when
+  `Appearance.Changed` is raised with `CoverWall.Showing` true and `CoverWall.HasCovers` false, call
+  `CoverWall.Display` with up to 48 images. Thumbnails do.
+- `Appearance.Styles` names the styles, and `Appearance.Style` is the one in use. All share one layout:
+  raised bars and panels over the background. Simple draws flat colours over a still background and
+  turns on Godot's low-processor mode.
+- Corners follow the style. Read `Ui.Radius` for small boxes, `Ui.PanelRadius` for panels and
+  `Ui.CardRadius` for cards. A piece with a radius of its own passes it through `Ui.Rounded`, which
+  makes it square in a square style.
+- A box that stays on screen follows a change through one of two calls. `Ui.LiveBox(() => Ui.Box(...))`
+  makes a box and rebuilds it after every change. `Ui.Follow(box, b => ...)` does the same to a box the
+  app already has, such as one from a scene. `CardShine`, `PanelTint`, `PanelLight.RaiseEdge` and
+  `PanelArtwork` follow by themselves when they are given no radius.
 - Scroll bars are a thin rounded thumb with no track and no arrows. The thumb is faint at rest
   and takes the accent colour under the pointer. `Appearance` styles every `VScrollBar` and
   `HScrollBar` this way, so a list needs no styling of its own. To hide the bar on one list, set

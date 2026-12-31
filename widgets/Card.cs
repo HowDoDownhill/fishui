@@ -18,7 +18,6 @@ public partial class Card : Button
     private const int Padding = 0;
     private const int TextInset = 2;
     private const int TextHeight = 62;
-    private const int CornerRadius = 12;
     private const int ShadowSize = 9;
     private const int ShadowDrop = 4;
     private const float LiftScale = 1.06f;
@@ -80,11 +79,20 @@ public partial class Card : Button
     private const float BarInset = 14;
     private const float BarHeight = 6;
 
-    private static Panel Bar(Vector2 position, float length, Color color)
+    private static Panel Bar(Vector2 position, float length, System.Func<Color> color)
     {
         var bar = new Panel { Position = position, Size = new Vector2(length, BarHeight), MouseFilter = MouseFilterEnum.Ignore };
-        bar.AddThemeStyleboxOverride("panel", Ui.Box(color, (int)(BarHeight / 2)));
+        bar.AddThemeStyleboxOverride("panel", Ui.LiveBox(() => Ui.Box(color(), Ui.Rounded((int)(BarHeight / 2)))));
         return bar;
+    }
+
+    private static StyleBoxFlat ShadowBox()
+    {
+        var box = Ui.Box(new Color(0, 0, 0, 0), Ui.CardRadius);
+        box.ShadowColor = new Color(0, 0, 0, Appearance.IsLight ? 0.2f : 0.45f);
+        box.ShadowSize = ShadowSize;
+        box.ShadowOffset = new Vector2(0, ShadowDrop);
+        return box;
     }
 
     /// <summary>Builds the card. A subclass with its own constructor calls this once.</summary>
@@ -105,18 +113,14 @@ public partial class Card : Button
         Ui.Fill(_body);
 
         var shadow = new Panel { ShowBehindParent = true, MouseFilter = MouseFilterEnum.Ignore };
-        var shadowStyle = Ui.Box(new Color(0, 0, 0, 0), CornerRadius);
-        shadowStyle.ShadowColor = new Color(0, 0, 0, Appearance.IsLight ? 0.2f : 0.45f);
-        shadowStyle.ShadowSize = ShadowSize;
-        shadowStyle.ShadowOffset = new Vector2(0, ShadowDrop);
-        shadow.AddThemeStyleboxOverride("panel", shadowStyle);
+        shadow.AddThemeStyleboxOverride("panel", Ui.LiveBox(ShadowBox));
         // The shadow sits under the artwork alone. The title and subtitle lift with it and carry none.
         shadow.Position = new Vector2(Padding, Padding);
         shadow.Size = imageSize;
         _body.AddChild(shadow);
 
         _panel = new Panel { MouseFilter = MouseFilterEnum.Ignore };
-        _panel.AddThemeStyleboxOverride("panel", Ui.Box(new Color(0, 0, 0, Appearance.IsLight ? 0.07f : 0.25f), CornerRadius));
+        _panel.AddThemeStyleboxOverride("panel", Ui.LiveBox(() => Ui.Box(new Color(0, 0, 0, Appearance.IsLight ? 0.07f : 0.25f), Ui.CardRadius)));
         // The dark backing sits behind the artwork alone, where it shows until the image arrives.
         _panel.Position = new Vector2(Padding, Padding);
         _panel.Size = imageSize;
@@ -133,7 +137,7 @@ public partial class Card : Button
 
         // The artwork and its progress bar are cut to the card's rounded corners.
         var clip = new Panel { ClipChildren = ClipChildrenMode.Only, Position = origin, Size = imageSize, MouseFilter = MouseFilterEnum.Ignore };
-        clip.AddThemeStyleboxOverride("panel", Ui.Box(Colors.White, CornerRadius));
+        clip.AddThemeStyleboxOverride("panel", Ui.LiveBox(() => Ui.Box(Colors.White, Ui.CardRadius)));
         _body.AddChild(clip);
 
         _image = new TextureRect
@@ -157,13 +161,13 @@ public partial class Card : Button
             var bar = new Vector2(BarInset, imageSize.Y - BarInset - BarHeight);
             var length = width - BarInset * 2;
             var watched = Math.Max(BarHeight, length * (float)(Math.Min(progress, 100) / 100.0));
-            clip.AddChild(Bar(bar, length, new Color(0, 0, 0, 0.6f)));
-            clip.AddChild(Bar(bar, watched, Ui.Accent));
+            clip.AddChild(Bar(bar, length, () => new Color(0, 0, 0, 0.6f)));
+            clip.AddChild(Bar(bar, watched, () => Ui.Accent));
         }
         if (!string.IsNullOrEmpty(badge)) { _body.AddChild(Badge(badge, width)); }
 
         // Last in the clip, so the light lies over the progress bar as well.
-        _shine = CardShine.Attach(this, clip, CornerRadius);
+        _shine = CardShine.Attach(this, clip);
 
         FocusEntered += () => SetSelected(true);
         FocusExited += () => SetSelected(false);
@@ -196,7 +200,7 @@ public partial class Card : Button
     private static Control Badge(string text, int width)
     {
         var panel = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
-        panel.AddThemeStyleboxOverride("panel", Ui.Box(new Color(0, 0, 0, 0.75f), Ui.Radius, 1, Ui.Accent, 8, 1));
+        panel.AddThemeStyleboxOverride("panel", Ui.LiveBox(() => Ui.Box(new Color(0, 0, 0, 0.75f), Ui.Radius, 1, Ui.Accent, 8, 1)));
         panel.AddChild(Ui.Label(text, 18, Colors.White));
         panel.Position = new Vector2(Padding + width - 8 - (24 + text.Length * 11), Padding + 8);
         return panel;

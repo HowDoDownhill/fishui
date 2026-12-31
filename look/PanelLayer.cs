@@ -22,10 +22,19 @@ public abstract partial class PanelLayer : Control
         ItemRectChanged += QueueRedraw;
     }
 
-    public float CornerRadius
+    private float? _cornerRadius;
+
+    /// <summary>The panel's corner radius. Null, as it starts, follows Ui.PanelRadius.</summary>
+    public float? CornerRadius
     {
-        set => Shading.SetShaderParameter("corner_radius", value);
+        set
+        {
+            _cornerRadius = value;
+            ApplyCorners();
+        }
     }
+
+    private void ApplyCorners() => Shading.SetShaderParameter("corner_radius", _cornerRadius ?? Ui.PanelRadius);
 
     protected void AddTo(Control panel, InternalMode place)
     {
@@ -59,6 +68,7 @@ public abstract partial class PanelLayer : Control
     protected virtual void Restyle()
     {
         Visible = !Appearance.IsSimple;
+        ApplyCorners();
     }
 
     private static ImageTexture _white;

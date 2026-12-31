@@ -62,7 +62,7 @@ public partial class KeyboardGrid : VBoxContainer
     {
         var key = Ui.Button(text);
         key.CustomMinimumSize = new Vector2(width, 72);
-        key.AddThemeStyleboxOverride("hover", Ui.Box(Ui.SurfaceHi));
+        key.AddThemeStyleboxOverride("hover", Ui.LiveBox(() => Ui.Box(Ui.SurfaceHi)));
         return key;
     }
 

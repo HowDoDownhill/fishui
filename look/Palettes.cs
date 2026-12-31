@@ -38,7 +38,8 @@ public static class Palettes
         new("Synthwave", "#0d0620", "#6b1050", "#0e6b8a", "#140a2b8c"),
     };
 
-    public static readonly string[] Backgrounds = { "Flow", "Mesh", "Silk", "Horizon", "Blobs", "Waves", "Aurora", "Bokeh", "Grid", "Gradient", "Solid" };
+    public static readonly string[] Backgrounds = { "Flow", "Mesh", "Silk", "Horizon", "Blobs", "Waves", "Aurora", "Bokeh", "Grid", "Gradient", "Solid",
+        "Stars", "Nebula", "Ribbon", "Contours", "Water", "Hexagons", "Facets", "Sunset", "Rain", "Embers", "Snow" };
 
     public const string DefaultBackground = "Flow";
 
@@ -53,6 +54,12 @@ public static class Palettes
     /// app adds it to its choices next to a way to pick the picture, such as PicturePicker.
     /// </summary>
     public const string Wallpaper = "Wallpaper";
+
+    /// <summary>
+    /// The background that drifts slowly over a wall of covers the app supplies through CoverWall. It is
+    /// left out of Backgrounds, so an app offers it once it has covers to give.
+    /// </summary>
+    public const string CoverWall = "Cover Wall";
 
     public static IEnumerable<string> Names => All.Select(palette => palette.Name);
 
@@ -72,8 +79,9 @@ public static class Palettes
 
     public static string BackgroundShaderPath(string name)
     {
-        if (name is not (Artwork or Wallpaper) && !Backgrounds.Contains(name)) { name = DefaultBackground; }
+        if (name is not (Artwork or Wallpaper or CoverWall) && !Backgrounds.Contains(name)) { name = DefaultBackground; }
         if (name == Wallpaper) { name = Artwork; }
-        return $"{FishPaths.Backgrounds}bg_{name.ToLowerInvariant()}.gdshader";
+        var path = $"{FishPaths.Backgrounds}bg_{name.ToLowerInvariant().Replace(" ", "_")}.gdshader";
+        return ResourceLoader.Exists(path) ? path : $"{FishPaths.Backgrounds}bg_{DefaultBackground.ToLowerInvariant()}.gdshader";
     }
 }
