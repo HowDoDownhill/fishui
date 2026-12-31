@@ -23,7 +23,9 @@ void fragment() {
     // Only the top corners are the panel's.
     vec2 q = vec2(max(corner_radius - local.x, local.x - art_size.x + corner_radius), corner_radius - local.y);
     float pixel = max(fwidth(local.x), 0.0001);
-    float corner = clamp((corner_radius - length(max(q, 0.0))) / pixel + 0.5, 0.0, 1.0);
+    // The inner distance counts too, or a square corner would leave the whole picture half clear.
+    float inwards = corner_radius - length(max(q, 0.0)) - min(max(q.x, q.y), 0.0);
+    float corner = clamp(inwards / pixel + 0.5, 0.0, 1.0);
 
     COLOR = vec4(art.rgb, art.a * fade * corner * COLOR.a);
 }
