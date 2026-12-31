@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 
 namespace FishUI;
@@ -43,6 +44,9 @@ public sealed class SelectionIndicator
     private Color ownModulate;
     private int inkedStyleVersion;
 
+    // The logos inside it, which keep their colours, with what they had before.
+    private readonly List<(TextureRect Logo, Color Modulate)> logos = new();
+
     public SelectionIndicator(Control host)
     {
         this.host = host;
@@ -86,12 +90,38 @@ public sealed class SelectionIndicator
         ownModulate = target.Modulate;
         inkedStyleVersion = FocusHighlight.StyleVersion;
         target.Modulate = ownModulate * StyleParts.SelectedInk;
+        KeepLogos(target);
+    }
+
+    // A logo gives back the darkening it takes from the item. Its material inks its white parts instead.
+    private void KeepLogos(Node parent)
+    {
+        foreach (Node child in parent.GetChildren())
+        {
+            if (child is Viewport) { continue; }
+            if (child is TextureRect logo && logo.Material == Appearance.LogoMaterial)
+            {
+                logos.Add((logo, logo.Modulate));
+                Color ink = StyleParts.SelectedInk;
+                logo.Modulate *= new Color(1.0f / ink.R, 1.0f / ink.G, 1.0f / ink.B);
+                logo.Material = StyleParts.SelectedLogo;
+            }
+            KeepLogos(child);
+        }
     }
 
     private void RestoreText()
     {
         if (GodotObject.IsInstanceValid(inked)) { inked.Modulate = ownModulate; }
         inked = null;
+
+        foreach (var (logo, modulate) in logos)
+        {
+            if (!GodotObject.IsInstanceValid(logo)) { continue; }
+            logo.Modulate = modulate;
+            logo.Material = Appearance.LogoMaterial;
+        }
+        logos.Clear();
     }
 
     public void Release(Control area)

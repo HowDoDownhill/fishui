@@ -139,7 +139,8 @@ redraw.
   - Neon has dark panels edged with a lit tube in the accent colour. It has its own light version.
   - Outline has thin lines and square corners, with no shadows.
   - Retro has thick borders, hard shadows and monospaced lettering. The selected item's text turns
-    dark on a solid bar.
+    dark on a solid bar. Everything in the item darkens with it, except pictures that wear
+    `Appearance.LogoMaterial`.
   - Simple draws flat colours over a still background and turns on Godot's low-processor mode.
 - `look/StyleParts.cs` holds what each style makes of panels, buttons, cards and small controls. A new
   style is a name in `Appearance.Styles`, its corners in `StyleCorners` and its cases there.

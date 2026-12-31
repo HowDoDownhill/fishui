@@ -142,6 +142,23 @@ internal static class StyleParts
     /// </summary>
     public static Color SelectedInk => IsRetro && !Light ? new Color(0.09f, 0.09f, 0.11f) : Colors.White;
 
+    private static ShaderMaterial _selectedLogo;
+
+    /// <summary>What a logo wears on Retro's bar: its white and grey parts turn dark and its colours stay.</summary>
+    public static ShaderMaterial SelectedLogo
+    {
+        get
+        {
+            if (_selectedLogo == null)
+            {
+                _selectedLogo = new ShaderMaterial { Shader = Appearance.LogoMaterial.Shader };
+                _selectedLogo.SetShaderParameter("strength", 1.0f);
+                _selectedLogo.SetShaderParameter("ink_color", new Color(0.09f, 0.09f, 0.11f));
+            }
+            return _selectedLogo;
+        }
+    }
+
     /// <summary>The face of the selected button or row, under its light.</summary>
     public static void StyleFace(StyleBoxFlat box)
     {
