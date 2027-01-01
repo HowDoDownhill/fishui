@@ -96,10 +96,12 @@ public static class SteamShortcuts
     private const int FixStartDelayMilliseconds = 2000;
     private const int HelperStartTimeoutMilliseconds = 5000;
 
-    // Steam's own variables and overlay hooks, kept out of the copy that outlives this one.
+    // What Steam sets for a game it starts. A Steam started from this app inherits the app's
+    // variables, and SDL_GAMECONTROLLER_IGNORE_DEVICES then hides every controller from Steam.
+    private static readonly string[] SteamLaunchVariablePrefixes = { "SDL_", "STEAM" };
     private static readonly string[] SteamLaunchVariables =
     {
-        "SteamGameId", "SteamAppId", "SteamOverlayGameId", "SteamClientLaunch", "LD_PRELOAD", "ENABLE_VK_LAYER_VALVE_steam_overlay_1"
+        "LD_PRELOAD", "ENABLE_VK_LAYER_VALVE_steam_overlay_1", "EnableConfiguratorSupport", "ValvePlatformMutex"
     };
 
     // What a copy started outside this session needs to open steam:// links on Linux.
@@ -297,7 +299,7 @@ public static class SteamShortcuts
                 startInfo.ArgumentList.Add(argument);
             }
 
-            foreach (string variable in SteamLaunchVariables)
+            foreach (string variable in startInfo.Environment.Keys.Where(IsSteamLaunchVariable).ToList())
             {
                 startInfo.Environment.Remove(variable);
             }
@@ -311,6 +313,21 @@ public static class SteamShortcuts
         {
             GD.PrintErr($"[Steam] could not start the copy that fixes the Steam entry: {exception.Message}");
             return false;
+        }
+    }
+
+    private static bool IsSteamLaunchVariable(string name)
+    {
+        return name != SteamRootOverrideVariable
+            && (SteamLaunchVariablePrefixes.Any(prefix => name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                || SteamLaunchVariables.Contains(name, StringComparer.OrdinalIgnoreCase));
+    }
+
+    private static void ClearSteamLaunchVariables()
+    {
+        foreach (string variable in System.Environment.GetEnvironmentVariables().Keys.Cast<string>().Where(IsSteamLaunchVariable).ToList())
+        {
+            OS.UnsetEnvironment(variable);
         }
     }
 
@@ -470,11 +487,13 @@ public static class SteamShortcuts
         OS.ShellOpen("steam://open/games");
     }
 
-    // Starts this app's shortcut through Steam, which starts Steam first when it is closed.
+    // Starts this app's shortcut through Steam, which starts Steam first when it is closed. The
+    // caller quits afterwards, so this copy gives up the variables Steam started it with.
     public static void LaunchThroughSteam()
     {
         ulong gameId = ((ulong)FindShortAppId() << 32) | 0x02000000;
         GD.Print($"[Steam] starting steam://rungameid/{gameId}.");
+        ClearSteamLaunchVariables();
         OS.ShellOpen($"steam://rungameid/{gameId}");
     }
 
