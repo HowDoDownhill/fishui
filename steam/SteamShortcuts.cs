@@ -492,16 +492,22 @@ public static class SteamShortcuts
 
         string shortcutsPath = Path.Combine(accountDirectory, "config", "shortcuts.vdf");
         SteamShortcutResult result;
+        string replacedName;
 
         try
         {
-            result = WriteShortcut(shortcutsPath, rewriteExisting);
+            result = WriteShortcut(shortcutsPath, rewriteExisting, out replacedName);
         }
 
         catch (Exception exception)
         {
             GD.PrintErr($"[Steam] could not write a shortcut in {shortcutsPath}: {exception.Message}");
             return SteamShortcutResult.Failed;
+        }
+
+        if (!string.IsNullOrEmpty(replacedName))
+        {
+            SteamControllerLayouts.CopyToNewName(FindSteamRoot(), Path.GetFileName(accountDirectory), replacedName, ShortcutName, BackupSuffix);
         }
 
         uint shortAppId = FindShortAppId();
@@ -515,8 +521,10 @@ public static class SteamShortcuts
         return result;
     }
 
-    private static SteamShortcutResult WriteShortcut(string shortcutsPath, bool rewriteExisting)
+    // replacedName is the name the shortcut carried before this call gave it ShortcutName, or null.
+    private static SteamShortcutResult WriteShortcut(string shortcutsPath, bool rewriteExisting, out string replacedName)
     {
+        replacedName = null;
         List<BinaryVdfNode> root = File.Exists(shortcutsPath) ? ReadShortcuts(shortcutsPath) : new List<BinaryVdfNode>();
         BinaryVdfNode shortcuts = root.FirstOrDefault(node => node.Type == BinaryVdfNode.MapType && string.Equals(node.Key, "shortcuts", StringComparison.OrdinalIgnoreCase));
 
@@ -538,7 +546,9 @@ public static class SteamShortcuts
         if (existing != null)
         {
             GD.Print($"[Steam] updating the shortcut \"{existing.Child("AppName")?.StringValue}\" -> {existing.Child("Exe")?.StringValue} to this app.");
+            string previousName = existing.Child("AppName")?.StringValue;
             ApplyIdentity(existing);
+            replacedName = existing.Child("AppName")?.StringValue == previousName ? null : previousName;
             result = SteamShortcutResult.Updated;
         }
 
@@ -812,7 +822,7 @@ public static class SteamShortcuts
     }
 
     // Points an existing entry at this executable, keeping its appid (and with it Steam's play time,
-    // artwork and controller settings), tags, launch options and any name the user chose.
+    // artwork and Steam Input setting), tags, launch options and any name the user chose.
     private static void ApplyIdentity(BinaryVdfNode shortcut)
     {
         string executablePath = NormalisePath(OS.GetExecutablePath());

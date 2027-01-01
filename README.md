@@ -218,6 +218,10 @@ await SteamOffer.OfferIfUsefulAsync(Config.OfferSteamLaunch, () => Config.OfferS
 Artwork is read from `res://assets/steam/` by default: `capsule.png`, `wide_capsule.png`,
 `hero.png` and `logo.png`.
 
+After a rename, pass the old names to `Configure` as `legacyShortcutName` and
+`legacyExecutableBaseName`. The shortcut then takes the new name and keeps its artwork, play time
+and controller layouts.
+
 ## Developer arguments
 
 `AppShell` reads these after `--` on the Godot command line.
